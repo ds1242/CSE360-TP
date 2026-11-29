@@ -8,7 +8,7 @@ import entityClasses.LessonRecord;
 import lessons.LessonsEvaluator;
 
 /*******
- * <p> Title: ModelContributorLessons Class. </p>
+ * <p> Title: ModelViewerHome Class. </p>
  *
  * <p> Description: The My Lessons Page Model.  This class gets the logged-in contributor's
  * lessons from the application's Database, and decides whether the lesson selected in the table

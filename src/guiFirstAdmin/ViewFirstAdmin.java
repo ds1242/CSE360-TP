@@ -73,7 +73,7 @@ public class ViewFirstAdmin {
 	protected static Stage theStage;	
 	private static Pane theRootPane;
 	private static Scene theFirstAdminScene = null;
-	private static final int theRole = 1;		// Admin: 1; Role1: 2; Role2: 3
+	private static final int theRole = 0;		// Admin: 1; Role1: 2; Role2: 3
 	
 		
 	

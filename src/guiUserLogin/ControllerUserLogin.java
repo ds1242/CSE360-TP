@@ -1,7 +1,11 @@
 package guiUserLogin;
 
+import applicationMain.Logger;
 import database.Database;
 import entityClasses.User;
+import entityClasses.User.Role;
+import guiMultipleRoleDispatch.ViewMultipleRoleDispatch;
+import guiViewerHome.ViewViewerHome;
 import javafx.stage.Stage;
 
 /*******
@@ -134,29 +138,33 @@ public class ControllerUserLogin {
 
 			// Admin role
 			if (user.getAdminRole()) {
-				loginResult = theDatabase.loginAdmin(user);
+				loginResult = theDatabase.loginRole(user, Role.ADMIN);
 				if (loginResult) {
 					guiAdminHome.ViewAdminHome.displayAdminHome(theStage, user);
 				}
 			} else if (user.getContributorRole()) {
-				loginResult = theDatabase.loginContributor(user);
+				loginResult = theDatabase.loginRole(user, Role.CONTRIBUTOR);
 				if (loginResult) {
 					guiContributor.ViewContributorHome.displayContributorHome(theStage, user);
 				}
 			} else if (user.getCuratorRole()) {
-				loginResult = theDatabase.loginRole2(user);
+				loginResult = theDatabase.loginRole(user, Role.CURATOR);
 				if (loginResult) {
 					guiCurator.ViewCurator.displayCurator(theStage, user);
 				}
 				// Other roles
-			} else {
-				System.out.println("***** UserLogin goToUserHome request has an invalid role");
+			} else if (user.getViewerRole()) { 
+				loginResult = theDatabase.loginRole(user, Role.VIEWER);
+				if (loginResult) {
+					ViewViewerHome.displayViewerHome(theStage, user);
+				}
+			}else {
+				Logger.getLogger().logWarning("UserLogin goToUserHome request has an invalid role");
 			}
 		} else if (numberOfRoles > 1) {
 			// Multiple Account Home Page - The user chooses which role to play
 			// System.out.println("*** Going to displayMultipleRoleDispatch");
-			guiMultipleRoleDispatch.ViewMultipleRoleDispatch.
-				displayMultipleRoleDispatch(theStage, user);
+			ViewMultipleRoleDispatch.displayMultipleRoleDispatch(theStage, user);
 		}
 
     }

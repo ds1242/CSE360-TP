@@ -107,6 +107,7 @@ public class ControllerNewAccount {
 			// The passwords match so we will set up the role and the User object base on the
 			// information provided in the invitation
 			for (Role role : Role.values()) {
+				System.out.println(ViewNewAccount.theRole + " | " + role.name());
 				if (ViewNewAccount.theRole.compareTo(role.name()) == 0) {
 					roleCode = role.getRoleIndex();
 					boolean[] roles = new boolean[Role.values().length];

@@ -49,6 +49,7 @@ class DatabaseTest {
 	void testGetUserListPredicateOfString() throws SQLException {
 
 		// Test minimum index for an empty database is equal to 1
+		@SuppressWarnings("unused")
 		List<String> emptyList = database.getUserList(name -> true);
 		assertEquals(1, emptyList.size());
 
@@ -83,6 +84,7 @@ class DatabaseTest {
 		assertEquals("Andrew", matching.get(4));
 	}
 	
+	@SuppressWarnings("unused")
 	@Test
 	void testGetUserListPredicateOfStringSQLException() throws SQLException {
 
