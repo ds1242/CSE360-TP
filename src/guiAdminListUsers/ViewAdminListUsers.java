@@ -46,8 +46,9 @@ public class ViewAdminListUsers {
 
     protected static TableColumn<User, String> tablecol_Roles = new TableColumn<>("Roles");
     protected static TableColumn<User, String> tablecol_Roles_Admin = new TableColumn<>("Admin");
-    protected static TableColumn<User, String> tablecol_Roles_Role1 = new TableColumn<>("Role1");
-    protected static TableColumn<User, String> tablecol_Roles_Role2 = new TableColumn<>("Role2");
+    protected static TableColumn<User, String> tablecol_Roles_Contributor = new TableColumn<>("Contributor");
+    protected static TableColumn<User, String> tablecol_Roles_Curator = new TableColumn<>("Curator");
+    protected static TableColumn<User, String> tablecol_Roles_Viewer = new TableColumn<>("Viewer");
 
 
 
@@ -116,7 +117,7 @@ public class ViewAdminListUsers {
 		setupButtonUI(button_UpdateThisUser, "Dialog", 18, 170, Pos.CENTER, 610, 45);
 		button_UpdateThisUser.setOnAction((_) -> { guiUserUpdate.ViewUserUpdate.displayUserUpdate(theStage, theUser); });
 
-        // NOTE(Edis): folowed https://docs.oracle.com/javafx/2/ui_controls/table-view.htm to build table
+        // NOTE(Edis): followed https://docs.oracle.com/javafx/2/ui_controls/table-view.htm to build table
         table_Users.setEditable(false);
         table_Users.setLayoutX(50);
         table_Users.setLayoutY(150);
@@ -137,14 +138,17 @@ public class ViewAdminListUsers {
         table_Users.getColumns().add(tablecol_Roles);
 
         tablecol_Roles_Admin.setStyle("-fx-alignment: CENTER;");
-        tablecol_Roles_Role1.setStyle("-fx-alignment: CENTER;");
-        tablecol_Roles_Role2.setStyle("-fx-alignment: CENTER;");
+        tablecol_Roles_Contributor.setStyle("-fx-alignment: CENTER;");
+        tablecol_Roles_Curator.setStyle("-fx-alignment: CENTER;");
+        tablecol_Roles_Viewer.setStyle("-fx-alignment: CENTER;");
         tablecol_Roles_Admin.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getAdminRole() ? "✓" : ""));
-        tablecol_Roles_Role1.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getContributorRole() ? "✓" : ""));
-        tablecol_Roles_Role2.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getCuratorRole() ? "✓" : ""));
+        tablecol_Roles_Contributor.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getContributorRole() ? "✓" : ""));
+        tablecol_Roles_Curator.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getCuratorRole() ? "✓" : ""));
+        tablecol_Roles_Viewer.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getViewerRole() ? "✓" : ""));
         tablecol_Roles.getColumns().add(tablecol_Roles_Admin);
-        tablecol_Roles.getColumns().add(tablecol_Roles_Role1);
-        tablecol_Roles.getColumns().add(tablecol_Roles_Role2);
+        tablecol_Roles.getColumns().add(tablecol_Roles_Contributor);
+        tablecol_Roles.getColumns().add(tablecol_Roles_Curator);
+        tablecol_Roles.getColumns().add(tablecol_Roles_Viewer);
 
 		// GUI footer buttons
 		setupButtonUI(button_Return, "Dialog", 18, 210, Pos.CENTER, 20, 540);

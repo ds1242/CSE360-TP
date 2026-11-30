@@ -13,7 +13,7 @@ import lessons.guiLessonExperience.ViewLessonExperience;
 
 
 /*******
- * <p> Title: ControllerContributorLessons Class. </p>
+ * <p> Title: ControllerViewerHome Class. </p>
  *
  * <p> Description: The Java/FX-based My Lessons page.  This class provides the controller
  * actions based on the user's use of the JavaFX GUI widgets defined by the View class, and it

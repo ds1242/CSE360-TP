@@ -550,6 +550,7 @@ public class Database {
 	 * 
 	 * @return List(String)
 	 */
+	@SuppressWarnings("unused")
 	public List<String> getUserList() {
 		return getUserList(userName -> true);
 	}
@@ -587,10 +588,10 @@ public class Database {
 		}
 		return users;
 	}
-
+	
 	/*******
 	 * <p>
-	 * Method: boolean loginAdmin(User user)
+	 * Method: boolean loginRole(User user, Role role)
 	 * </p>
 	 *
 	 * <p>
@@ -600,83 +601,20 @@ public class Database {
 	 * </p>
 	 *
 	 * @param user specifies the specific user that should be logged in playing the
-	 *             Admin role.
+	 *             given role.
 	 *
-	 * @return true if the specified user has been logged in as an Admin else false.
+	 * @return true if the specified user has been logged in as the specified role, else false.
 	 *
 	 */
-	public boolean loginAdmin(User user) {
-
-		String query = "SELECT * FROM userDB WHERE userName = ? AND password = ? AND " + Role.ADMIN.getDatabaseRoleString() + " = TRUE";
+	public boolean loginRole(User user, Role role) {
+		String query = "SELECT * FROM userDB WHERE userName = ? AND password = ? AND " + role.getDatabaseRoleString() + " = TRUE";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, user.getUserName());
 			pstmt.setString(2, user.getPassword());
 			ResultSet rs = pstmt.executeQuery();
 			return rs.next();
 		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return false;
-	}
-
-	/*******
-	 * <p>
-	 * Method: boolean loginRole1(User user)
-	 * </p>
-	 *
-	 * <p>
-	 * Description: Check to see that a user with the specified username, password,
-	 * and role is the same as a row in the table for the username, password, and
-	 * role.
-	 * </p>
-	 *
-	 * @param user specifies the specific user that should be logged in playing the
-	 *             Student role.
-	 *
-	 * @return true if the specified user has been logged in as an Student else
-	 *         false.
-	 *
-	 */
-	public boolean loginContributor(User user) {
-		// Validates a student user's login credentials.
-		String query = "SELECT * FROM userDB WHERE userName = ? AND password = ? AND " + Role.CONTRIBUTOR.getDatabaseRoleString() + " = TRUE";
-		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
-			pstmt.setString(1, user.getUserName());
-			pstmt.setString(2, user.getPassword());
-			ResultSet rs = pstmt.executeQuery();
-			return rs.next();
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return false;
-	}
-
-	/*******
-	 * <p>
-	 * Method: boolean loginRole2(User user)
-	 * </p>
-	 *
-	 * <p>
-	 * Description: Check to see that a user with the specified username, password,
-	 * and role is the same as a row in the table for the username, password, and
-	 * role.
-	 * </p>
-	 *
-	 * @param user specifies the specific user that should be logged in playing the
-	 *             Reviewer role.
-	 *
-	 * @return true if the specified user has been logged in as an Student else
-	 *         false.
-	 *
-	 */
-	public boolean loginRole2(User user) {
-		String query = "SELECT * FROM userDB WHERE userName = ? AND password = ? AND " + Role.CURATOR.getDatabaseRoleString() + " = TRUE";
-		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
-			pstmt.setString(1, user.getUserName());
-			pstmt.setString(2, user.getPassword());
-			ResultSet rs = pstmt.executeQuery();
-			return rs.next();
-		} catch (SQLException e) {
+			Logger.getLogger().logError(e.getMessage());
 			e.printStackTrace();
 		}
 		return false;

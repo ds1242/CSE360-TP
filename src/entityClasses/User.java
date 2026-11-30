@@ -56,16 +56,6 @@ public class User {
 
 
     /*****
-     * <p> Method: User() </p>
-     *
-     * <p> Description: This default constructor is not used in this system. </p>
-     */
-    public User() {
-
-    }
-
-
-    /*****
      * <p> Method: User(String userName, String password, boolean r1, boolean r2,
      * 		boolean r3, boolean r4, boolean r5) </p>
      *
@@ -96,6 +86,11 @@ public class User {
         
         roles = roleValues;
     }
+    
+    /**
+     * 
+     * @return
+     */
     
     public static boolean[] getBlankRolesArray() {
     	return new boolean[Role.values().length];

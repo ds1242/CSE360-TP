@@ -20,7 +20,7 @@ import entityClasses.User.Role;
 /**********
  * <p> Class: ModelContributorLessonsTest </p>
  *
- * <p> Description: JUnit 5 tests for ModelContributorLessons. Each test runs against a
+ * <p> Description: JUnit 5 tests for ModelViewerHome. Each test runs against a
  * fresh in-memory H2 database seeded with three users (Bob, Alice, Jerry) and five lessons
  * (three created by Alice, two by Bob, none by Jerry).</p>
  *
@@ -49,9 +49,11 @@ class ModelContributorLessonsTest {
 	private LessonRecord aliceLesson1;
 
 	/** Second lesson created by Alice (seed data). */
+	@SuppressWarnings("unused")
 	private LessonRecord aliceLesson2;
 
 	/** Third lesson created by Alice (seed data). */
+	@SuppressWarnings("unused")
 	private LessonRecord aliceLesson3;
 
 	/** First lesson created by Bob (seed data). */
@@ -82,7 +84,7 @@ class ModelContributorLessonsTest {
 	 * <p> Method: setUp() </p>
 	 *
 	 * <p> Description: Runs before each test. Opens a fresh in-memory H2 database, points the
-	 * application and ModelContributorLessons at it, registers the test users, and creates the
+	 * application and ModelViewerHome at it, registers the test users, and creates the
 	 * test lessons.</p>
 	 *
 	 * @throws Exception if the database connection, injection, or seeding fails

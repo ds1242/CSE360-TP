@@ -23,7 +23,7 @@ import lessons.LessonsEvaluator;
  
  
 /*******
- * <p> Title: ViewContributorLessons Class. </p>
+ * <p> Title: ViewViewerHome Class. </p>
  *
  * <p> Description: The Java/FX-based "My Lessons" page. It lists every lesson learned the
  * logged-in contributor has created, showing each lesson's title, category, effort, and the
@@ -166,7 +166,7 @@ public class ViewContributorLessons {
 	}
  
 	/**********
-	 * <p> Method: ViewContributorLessons() </p>
+	 * <p> Method: ViewViewerHome() </p>
 	 *
 	 * <p> Description: This method initializes all the elements of the graphical user interface.
 	 * This method determines the location, size, font, color, and change and event handlers for

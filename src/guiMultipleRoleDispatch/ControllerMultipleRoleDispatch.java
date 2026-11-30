@@ -52,7 +52,7 @@ public class ControllerMultipleRoleDispatch {
 	static protected void performRole() {
 		
 		// Fetch the role from the SelectRole ComboBox
-		String role = guiMultipleRoleDispatch.ViewMultipleRoleDispatch.combobox_SelectRole.getValue();
+		String role = ViewMultipleRoleDispatch.combobox_SelectRole.getValue();
 
 		// See if Admin
 		if (role.compareTo("Admin") == 0) {

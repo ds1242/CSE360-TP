@@ -1,6 +1,10 @@
 package guiUserUpdate;
 
 import entityClasses.User;
+import guiAdminHome.ViewAdminHome;
+import guiContributor.ViewContributorHome;
+import guiCurator.ViewCurator;
+import guiViewerHome.ViewViewerHome;
 import javafx.stage.Stage;
 
 /*-********************************************************************************************
@@ -42,14 +46,17 @@ public class ControllerUserUpdate {
 
 		// Use that role to proceed to that role's home page
 		switch (theRole) {
+		case 0:
+			ViewAdminHome.displayAdminHome(theStage, theUser);
+			break;
 		case 1:
-			guiAdminHome.ViewAdminHome.displayAdminHome(theStage, theUser);
+			ViewContributorHome.displayContributorHome(theStage, theUser);
 			break;
 		case 2:
-			guiContributor.ViewContributorHome.displayContributorHome(theStage, theUser);
+			ViewCurator.displayCurator(theStage, theUser);
 			break;
 		case 3:
-			guiCurator.ViewCurator.displayCurator(theStage, theUser);
+			ViewViewerHome.displayViewerHome(theStage, theUser);
 			break;
 		default: 
 			System.out.println("*** ERROR *** UserUpdate goToUserHome has an invalid role: " + 
