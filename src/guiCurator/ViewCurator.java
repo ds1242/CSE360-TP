@@ -3,6 +3,7 @@ package guiCurator;
 import java.time.format.DateTimeFormatter;
 
 import entityClasses.User;
+import entityClasses.User.Role;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -68,6 +69,8 @@ public class ViewCurator {
     protected static Pane theRootPane;
     protected static User theUser;
     protected static Scene theCuratorScene;
+    
+    private static final int theRole = Role.CURATOR.getRoleIndex();
 
     /**********
      * <p> Method: displayCurator(Stage ps, User user) </p>
@@ -99,6 +102,8 @@ public class ViewCurator {
 
         theRootPane = new Pane();
         theCuratorScene = new Scene(theRootPane, width, height);
+        
+        applicationMain.FoundationsMain.activeHomePage = theRole;
 
         label_PageTitle.setText("Curator: Lessons Learned");
         setupLabelUI(label_PageTitle, "Arial", 28, width, Pos.CENTER, 0, 5);

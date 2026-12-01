@@ -132,7 +132,7 @@ public class ViewAdminHome {
 	protected static User theUser;				// The current logged in User
 
 	private static Scene theAdminHomeScene;		// The shared Scene each invocation populates
-	private static final int theRole = 1;		// Admin: 1; Role1: 2; Role2: 3
+	private static final int theRole = Role.ADMIN.getRoleIndex();		// Admin: 1; Role1: 2; Role2: 3
 
 	/*-*******************************************************************************************
 

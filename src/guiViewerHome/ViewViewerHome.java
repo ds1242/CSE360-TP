@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 
 import entityClasses.LessonRecord;
 import entityClasses.User;
+import entityClasses.User.Role;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -95,7 +96,7 @@ public class ViewViewerHome {
 	// confirmations in green
 	protected static Label label_Message = new Label();
 	
-	protected static Label label_KeywordSearch = new Label("Keyword Search");
+	protected static Label label_KeywordSearch = new Label("Keyword:");
  
 	// This is a separator and it is used to partition the GUI for various tasks
 	protected static Line line_Separator4 = new Line(20, 525, width-20,525);
@@ -106,6 +107,9 @@ public class ViewViewerHome {
 	protected static Button button_Quit = new Button("Quit");
 	
 	protected static TextField text_KeywordSearch = new TextField();
+	
+	protected static Button button_SearchLessons = new Button("Search Lessons");
+	protected static Button button_Clear = new Button("Clear");
  
 	// This is the end of the GUI objects for the page.
  
@@ -121,7 +125,7 @@ public class ViewViewerHome {
 	protected static Scene theContributorLessonsScene;	// The shared Scene each invocation
 														// populates
  
-	private static final int theRole = 3;
+	private static final int theRole = Role.VIEWER.getRoleIndex();
 	/*-*******************************************************************************************
  
 	Constructors
@@ -150,7 +154,7 @@ public class ViewViewerHome {
 		theStage = ps;
 		theUser = user;
 		
-		applicationMain.FoundationsMain.activeHomePage = theRole;7
+		applicationMain.FoundationsMain.activeHomePage = theRole;
 		
 		if (theView == null) theView = new ViewViewerHome();	// Instantiate singleton
 		ControllerViewerHome.repaintTheWindow();
@@ -181,16 +185,22 @@ public class ViewViewerHome {
 		setupLabelUI(label_UserDetails, "Arial", 20, width, Pos.BASELINE_LEFT, 20, 55);
  
 		setupButtonUI(button_UpdateThisUser, "Dialog", 18, 170, Pos.CENTER, 610, 45);
-		button_UpdateThisUser.setOnAction((_) -> {ControllerViewerHome.performUpdate(); });
+		button_UpdateThisUser.setOnAction((_) -> { ControllerViewerHome.performUpdate(); });
  
 		// GUI Area 2
 		setupLabelUI(label_LessonCount, "Arial", 18, 400, Pos.BASELINE_LEFT, 20, 112);
 		
-		setupLabelUI(label_KeywordSearch, "Arial", 16, width, Pos.BASELINE_LEFT,
-				20, 162);
+		setupLabelUI(label_KeywordSearch, "Arial", 16, width, Pos.BASELINE_LEFT, 20, 165);
 			
 		setupTextUI(text_KeywordSearch, "Arial", 16, 300, Pos.BASELINE_LEFT,
-				150, 162, true);
+				90, 162, true);
+		
+		setupButtonUI(button_SearchLessons, "Arial", 18, 170, Pos.CENTER, 415, 162);
+		button_SearchLessons.setOnAction((_) -> { ControllerViewerHome.performkeywordLessonSearch(); });
+		
+		setupButtonUI(button_Clear, "Arial", 18, 170, Pos.CENTER, 610, 162);
+		button_Clear.setOnAction((_) -> { ControllerViewerHome.setDefaultLessonTable(); });
+		
 		// The table follows the approach used on the Admin List Users page
 		table_Lessons.setEditable(false);
 		table_Lessons.setLayoutX(20);
@@ -255,7 +265,7 @@ public class ViewViewerHome {
 		theRootPane.getChildren().addAll(
 			label_PageTitle, label_UserDetails, button_UpdateThisUser, line_Separator1,
 			label_LessonCount, table_Lessons, button_ViewLesson,label_Message,
-			line_Separator4, label_KeywordSearch, text_KeywordSearch, button_Logout, button_Quit);
+			line_Separator4, label_KeywordSearch, text_KeywordSearch, button_SearchLessons, button_Clear, button_Logout, button_Quit);
 	}
  
  
