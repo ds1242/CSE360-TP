@@ -14,18 +14,19 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import database.Database;
 import entityClasses.User;
+import entityClasses.User.Role;
 
 /*******
  * <p> Title: ViewMultipleRoleDispatch Class. </p>
- * 
+ *
  * <p> Description: The Java/FX-based Admin Update Page.</p>
- * 
+ *
  * <p> Copyright: Lynn Robert Carter © 2025 </p>
- * 
+ *
  * @author Lynn Robert Carter
- * 
+ *
  * @version 1.00		2025-08-20 Initial version
- *  
+ *
  */
 
 public class ViewMultipleRoleDispatch {
@@ -48,16 +49,16 @@ public class ViewMultipleRoleDispatch {
 	// used. There is no button to allow this user to update the account settings.
 	private static Label label_PageTitle = new Label("Multiple Role Dispatch Page");
 	private static Label label_UserDetails = new Label();
-	
+
 	// This is a separator and it is used to partition the GUI for various tasks
 	private static Line line_Separator1 = new Line(20, 95, width-20, 95);
 
-	// GUI Area 2: This area consists of a label to ask the user what roles to place, a ComboBox 
+	// GUI Area 2: This area consists of a label to ask the user what roles to place, a ComboBox
 	// so the user can select the role, and a button to perform that role.
 	private static Label label_WhichRole = new Label("Which role do you wish to play:");
 	protected static ComboBox <String> combobox_SelectRole = new ComboBox <String>();
-	private static Button button_PerformRole = new Button("Perform Role");		
-	
+	private static Button button_PerformRole = new Button("Perform Role");
+
 	// This is a separator and it is used to partition the GUI for various tasks
 	private static Line line_Separator4 = new Line(20, 525, width-20,525);
 
@@ -67,7 +68,7 @@ public class ViewMultipleRoleDispatch {
 	private static Button button_Quit = new Button("Quit");
 
 	// This is the end of the GUI objects for the page.
-	
+
 	// These attributes are used to configure the page and populate it with this user's information
 
 	private static ViewMultipleRoleDispatch theView;	// Used to determine if instantiation of
@@ -78,10 +79,10 @@ public class ViewMultipleRoleDispatch {
 	private static Database theDatabase = applicationMain.FoundationsMain.database;
 
 	protected static Stage theStage;			// The Stage that JavaFX has established for us
-	private static Pane theRootPane;			// The Pane that holds all the GUI widgets 
+	private static Pane theRootPane;			// The Pane that holds all the GUI widgets
 	protected static User theUser;				// The current user of the application
 
-	private static Scene theMultipleRoleDispatchScene = null;	
+	private static Scene theMultipleRoleDispatchScene = null;
 
 
 	/*-********************************************************************************************
@@ -91,35 +92,36 @@ public class ViewMultipleRoleDispatch {
 	 */
 
 	public static void displayMultipleRoleDispatch(Stage ps, User user) {
-		
+
 		// Establish the references to the GUI and the current user
 		theStage = ps;
 		theUser = user;
-		
+
 		if (theView == null) theView = new ViewMultipleRoleDispatch();
 
 		List<String> list = new ArrayList<String>();	// Create a new list empty list
 		theDatabase.getUserAccountDetails(theUser.getUserName());
-		
+
 		label_UserDetails.setText("User: " + theUser.getUserName() + "   Select which role");
 		setupLabelUI(label_UserDetails, "Arial", 20, width, Pos.CENTER, 0, 50);
 
 		label_UserDetails.setText("User: " + theUser.getUserName());
-		setupLabelUI(label_UserDetails, "Arial", 20, width, Pos.BASELINE_LEFT, 20, 55);			
+		setupLabelUI(label_UserDetails, "Arial", 20, width, Pos.BASELINE_LEFT, 20, 55);
 
 		System.out.println("*** Getting multiple role details for user: " + theUser.getUserName());
 		list = new ArrayList<String>();
 		list.add("<Select a role>");
-		if (theDatabase.getCurrentAdminRole()) list.add("Admin");
-		if (theDatabase.getCurrentContributorRole()) list.add("Role1");
-		if (theDatabase.getCurrentCuratorRole()) list.add("Role2");
+		boolean[] currentRoles = theDatabase.getCurrentRoles();
+		for (Role role : Role.values()) {
+			if (currentRoles[role.getRoleIndex()]) list.add(role.name());
+		}
 		combobox_SelectRole.setItems(FXCollections.observableArrayList(list));
 
 		// Populate the dynamic aspects of the GUI with the data from the user and the current
 		combobox_SelectRole.getSelectionModel().select(0);
-		
+
 		// Set the title for the window, display the page, and wait for the Admin to do something
-		theStage.setTitle("CSE 360 Foundation Code: Multiple Role Dispatch");	
+		theStage.setTitle("CSE 360 Foundation Code: Multiple Role Dispatch");
 		theStage.setScene(theMultipleRoleDispatchScene);		// Set this page onto the stage
 		theStage.show();										// Display it to the user
 	}
@@ -127,11 +129,11 @@ public class ViewMultipleRoleDispatch {
 
 	/**********
 	 * <p> Method: ViewMultipleRoleDispatch() </p>
-	 * 
+	 *
 	 * <p> Description: This method initializes all the elements of the graphical user interface.
 	 * This method determines the location, size, font, color, and change and event handlers for
 	 * each GUI object. </p>
-	 * 
+	 *
 	 */
 	private ViewMultipleRoleDispatch() {
 
@@ -140,7 +142,7 @@ public class ViewMultipleRoleDispatch {
 		theMultipleRoleDispatchScene = new Scene(theRootPane, width, height);
 
 		// Populate the window with the title and other common widgets and set their static state
-		
+
 		// GUI Area 1
 		setupLabelUI(label_PageTitle, "Arial", 28, width, Pos.CENTER, 0, 5);
 
@@ -150,19 +152,19 @@ public class ViewMultipleRoleDispatch {
 		setupComboBoxUI(combobox_SelectRole, "Dialog", 16, 100, 305, 105);
 
 		setupButtonUI(button_PerformRole, "Dialog", 16, 100, Pos.CENTER, 495, 105);
-		button_PerformRole.setOnAction((_) -> 
+		button_PerformRole.setOnAction((_) ->
 		{guiMultipleRoleDispatch.ControllerMultipleRoleDispatch.performRole(); });
 
-		
-		// GUI Area 3		
+
+		// GUI Area 3
 		setupButtonUI(button_Logout, "Dialog", 18, 250, Pos.CENTER, 20, 540);
-		button_Logout.setOnAction((_) -> 
+		button_Logout.setOnAction((_) ->
 		{guiMultipleRoleDispatch.ControllerMultipleRoleDispatch.performLogout(); });
 
 		setupButtonUI(button_Quit, "Dialog", 18, 250, Pos.CENTER, 300, 540);
-		button_Quit.setOnAction((_) -> 
+		button_Quit.setOnAction((_) ->
 		{guiMultipleRoleDispatch.ControllerMultipleRoleDispatch.performQuit(); });
-		
+
 		// This is the end of the GUI Widgets for the page
 
 		// Place all of the just-initialized GUI elements into the pane
@@ -173,7 +175,7 @@ public class ViewMultipleRoleDispatch {
 				label_WhichRole,
 				combobox_SelectRole,
 				button_PerformRole,
-				line_Separator4, 
+				line_Separator4,
 				button_Logout,
 				button_Quit);
 	}
@@ -204,13 +206,13 @@ public class ViewMultipleRoleDispatch {
 		l.setMinWidth(w);
 		l.setAlignment(p);
 		l.setLayoutX(x);
-		l.setLayoutY(y);		
+		l.setLayoutY(y);
 	}
 
 
 	/**********
 	 * Private local method to initialize the standard fields for a button
-	 * 
+	 *
 	 * @param b		The Button object to be initialized
 	 * @param ff	The font to be used
 	 * @param f		The size of the font to be used
@@ -224,13 +226,13 @@ public class ViewMultipleRoleDispatch {
 		b.setMinWidth(w);
 		b.setAlignment(p);
 		b.setLayoutX(x);
-		b.setLayoutY(y);		
+		b.setLayoutY(y);
 	}
 
 
 	/**********
 	 * Private local method to initialize the standard fields for a ComboBox
-	 * 
+	 *
 	 * @param c		The ComboBox object to be initialized
 	 * @param ff	The font to be used
 	 * @param f		The size of the font to be used
@@ -238,7 +240,7 @@ public class ViewMultipleRoleDispatch {
 	 * @param x		The location from the left edge (x axis)
 	 * @param y		The location from the top (y axis)
 	 */
-	private void setupComboBoxUI(ComboBox <String> c, String ff, double f, double w, double x, 
+	private void setupComboBoxUI(ComboBox <String> c, String ff, double f, double w, double x,
 			double y){
 		c.setStyle("-fx-font: " + f + " " + ff + ";");
 		c.setMinWidth(w);

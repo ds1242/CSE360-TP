@@ -22,7 +22,7 @@ import entityClasses.LessonsLearnedList;
  * </p>
  */
 public class ModelAITools {
-	
+
 	private static Database theDatabase = applicationMain.FoundationsMain.database;
 	/** Minimum description length. */
 	public static final int DESCRIPTION_MIN = 20;
@@ -49,6 +49,14 @@ public class ModelAITools {
 			+ "language.  A list of lesson titles and their categories follow the user's request. Return only the top three most"
 			+ " relevant titles that match. Start each bullet point with a +.  If none match, say so.  Do not add any other advice"
 			+ ", preamble, or extra punctuation.";
+
+	private static final String SEARCH_TERMS_PROMPT = "You are indexing a 'lesson learned' post so that other users can "
+			+ "find it later with a keyword search. The lesson's title, category and body text follow. Return exactly 5 search "
+			+ "terms that someone looking for this lesson would plausibly type. Each term must be 1 to 3 words, taken from or "
+			+ "directly implied by the lesson, and different from the other four. Prefer the concrete technologies, tasks and "
+			+ "problems the lesson is about over generic words such as 'project', 'lesson' or 'experience'. Return only the 5 "
+			+ "terms, lower case, separated by commas, on a single line. Do not number them, do not repeat the title, and do "
+			+ "not add any advice, preamble, or extra punctuation.";
 
 	/**
 	 * Method: validateInput(String category, String description)
@@ -84,7 +92,7 @@ public class ModelAITools {
 	 * <p>
 	 * Description: Sends the description to the AI using the prompt for the given
 	 * category.
-	 * 
+	 *
 	 * Only the "Write" category is supported.
 	 * </p>
 	 *
@@ -178,11 +186,37 @@ public class ModelAITools {
 	}
 
 	/**
+	 * Method: suggestSearchTerms(String category, String body)
+	 * <p>
+	 * Description: Sends one lesson's text to the AI using the search terms prompt, which
+	 * returns 5 comma separated keyword suggestions a curator can review and accept.
+	 *
+	 * Only the "SearchTerms" category is supported.
+	 * </p>
+	 *
+	 * @param category the tool category, must be "SearchTerms"
+	 * @param body     the lesson text the terms are suggested from
+	 * @return the AI's comma separated search terms
+	 * @throws Exception if the category is unsupported or the request fails
+	 */
+	public static String suggestSearchTerms(String category, String body) throws Exception {
+		if (!category.equals("SearchTerms")) {
+			throw new RuntimeException("Unsupported or null category: " + category);
+		}
+		List<ChatMessage> history = new ArrayList<>();
+		history.add(new ChatMessage("user", body));
+
+		String requestBody = buildRequestBody(history, SEARCH_TERMS_PROMPT);
+		String response = postToGroq(requestBody);
+		return extractAssistantMessage(response);
+	}
+
+	/**
 	 * Method: postToGroq(String body)
 	 * <p>
 	 * Description: Posts a JSON request body to the Groq API.
 	 * </p>
-	 * 
+	 *
 	 * @param body the JSON request body
 	 * @return the raw JSON response
 	 * @throws Exception if the request fails or the status code is not 200
@@ -205,7 +239,7 @@ public class ModelAITools {
 	 * <p>
 	 * Description: Shortens a string to a maximum length.
 	 * </p>
-	 * 
+	 *
 	 * @param s the string to shorten
 	 * @param n the maximum length before "..." is added
 	 * @return the shortened string, or an empty string if null
@@ -218,7 +252,7 @@ public class ModelAITools {
 
 	/**
 	 * Method: buildRequestBody(List<ChatMessage> history, String systemPrompt)
-	 * 
+	 *
 	 * <p>
 	 * Description: Builds the JSON request body with the system prompt and message
 	 * history.
@@ -255,10 +289,10 @@ public class ModelAITools {
 	 * Method: extractAssistantMessage(String json)
 	 * <p>
 	 * Description: Pulls the assistant's message text out of the JSON response.
-	 * 
+	 *
 	 * Finds the first "content" value after "message" and decodes its escapes.
 	 * </p>
-	 * 
+	 *
 	 * @param json the raw JSON response
 	 * @return the message text, or an empty string if not found
 	 */

@@ -51,6 +51,7 @@ public class ViewCurator {
     protected static TableColumn<LessonRecord, String> tablecol_Creator = new TableColumn<>("Contributor");
     protected static TableColumn<LessonRecord, String> tablecol_Created = new TableColumn<>("Date Created");
     protected static Button button_ViewLesson = new Button("View Lesson");
+    protected static Button button_AddSearchTerms = new Button("Add Search Terms");
 
     protected static Label label_Contributor = new Label("Contributor:");
     protected static ComboBox<String> combo_Contributor = new ComboBox<>();
@@ -152,6 +153,11 @@ public class ViewCurator {
             ControllerCurator.performViewLesson();
         });
 
+        setupButtonUI(button_AddSearchTerms, "Dialog", 16, 190, Pos.CENTER, 210, 360);
+        button_AddSearchTerms.setOnAction((_) -> {
+            ControllerCurator.performAddSearchTerms();
+        });
+
         setupLabelUI(label_Contributor, "Arial", 16, 100, Pos.BASELINE_LEFT, 20, 415);
 
         combo_Contributor.setLayoutX(125);
@@ -192,8 +198,9 @@ public class ViewCurator {
         });
 
         theRootPane.getChildren().addAll(label_PageTitle, label_UserDetails, button_UpdateThisUser, line_Separator1,
-                label_LessonCount, table_Lessons, button_ViewLesson, label_Contributor, combo_Contributor,
-                check_ShowStats, label_Message, line_Separator4, button_Return, button_Logout, button_Quit);
+                label_LessonCount, table_Lessons, button_ViewLesson, button_AddSearchTerms,
+                label_Contributor, combo_Contributor, check_ShowStats, label_Message, line_Separator4,
+                button_Return, button_Logout, button_Quit);
     }
 
     /**********

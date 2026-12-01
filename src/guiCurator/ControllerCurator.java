@@ -1,5 +1,5 @@
 package guiCurator;
- 
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,8 @@ import entityClasses.LessonsLearnedList;
 import entityClasses.User;
 import javafx.collections.FXCollections;
 import entityClasses.LessonRecord;
- 
+import lessons.guiLessonDetails.ViewLessonDetails;
+
 /*******
  * <p> Title: ControllerCurator Class. </p>
  *
@@ -20,8 +21,8 @@ import entityClasses.LessonRecord;
  * @author Andrew Kannas
  */
 public class ControllerCurator {
-	
-	
+
+
 	 /**
      * Error message displayed when a database operation cannot be completed.
      */
@@ -143,7 +144,7 @@ public class ControllerCurator {
     public static LessonRecord getLesson(int lessonId) throws SQLException {
         return db().getLesson(lessonId);
     }
- 
+
     /**********
      * <p> Method: ControllerCurator() </p>
      *
@@ -152,7 +153,7 @@ public class ControllerCurator {
      */
     public ControllerCurator() {
     }
- 
+
     /**********
      * <p> Method: repaintTheWindow() </p>
      *
@@ -161,17 +162,17 @@ public class ControllerCurator {
      * the table is cleared and a database error is displayed.</p>
      */
     protected static void repaintTheWindow() {
- 
+
         ViewCurator.label_UserDetails.setText("User: "
                 + ViewCurator.theUser.getUserName());
         ViewCurator.label_Message.setText("");
- 
+
         try {
             LessonsLearnedList allLessons = loadAllLessons();
- 
+
             ViewCurator.table_Lessons.setItems(
                     FXCollections.observableArrayList(allLessons.getLessons()));
- 
+
             ViewCurator.label_LessonCount.setText(
                     "There are " + allLessons.size()
                     + (allLessons.size() == 1 ? " lesson." : " lessons."));
@@ -182,14 +183,14 @@ public class ControllerCurator {
             ViewCurator.label_LessonCount.setText("");
             ViewCurator.showError(DATABASE_ERROR);
         }
- 
+
         loadContributors();
- 
+
         ViewCurator.theStage.setTitle("CSE 360 Foundations: Curator Lessons");
         ViewCurator.theStage.setScene(ViewCurator.theCuratorScene);
         ViewCurator.theStage.show();
     }
- 
+
     /**********
      * <p> Method: loadContributors() </p>
      *
@@ -207,7 +208,7 @@ public class ControllerCurator {
             e.printStackTrace();
             ViewCurator.showError(DATABASE_ERROR);
         }
- 
+
         ViewCurator.combo_Contributor.setItems(FXCollections.observableArrayList(names));
 
         // Keep the current selection only if that contributor is still in the updated list.
@@ -215,10 +216,10 @@ public class ControllerCurator {
             ViewCurator.combo_Contributor.setValue(previous);
         else
             ViewCurator.combo_Contributor.setValue(null);
- 
+
         refreshStatsCheckBox();
     }
- 
+
     /**********
      * <p> Method: refreshStatsCheckBox() </p>
      *
@@ -229,13 +230,13 @@ public class ControllerCurator {
      */
     private static void refreshStatsCheckBox() {
         String name = ViewCurator.combo_Contributor.getValue();
- 
+
         if (name == null) {
             ViewCurator.check_ShowStats.setSelected(false);
             ViewCurator.check_ShowStats.setDisable(true);
             return;
         }
- 
+
         ViewCurator.check_ShowStats.setDisable(false);
         try {
             ViewCurator.check_ShowStats.setSelected(
@@ -249,7 +250,7 @@ public class ControllerCurator {
             ViewCurator.showError(DATABASE_ERROR);
         }
     }
- 
+
     /**********
      * <p> Method: performSelectContributor() </p>
      *
@@ -261,7 +262,7 @@ public class ControllerCurator {
         ViewCurator.label_Message.setText("");
         refreshStatsCheckBox();
     }
- 
+
     /**********
      * <p> Method: performToggleStats() </p>
      *
@@ -273,7 +274,7 @@ public class ControllerCurator {
     protected static void performToggleStats() {
         String name = ViewCurator.combo_Contributor.getValue();
         if (name == null) return;
- 
+
         boolean enabled = ViewCurator.check_ShowStats.isSelected();
         try {
             setContributorCanViewExperienceStats(name, enabled);
@@ -288,7 +289,7 @@ public class ControllerCurator {
             ViewCurator.showError(DATABASE_ERROR);
         }
     }
- 
+
     /**********
      * <p> Method: performViewLesson() </p>
      *
@@ -296,17 +297,41 @@ public class ControllerCurator {
      * Displays an error message and stops if no lesson has been selected.</p>
      */
     protected static void performViewLesson() {
- 
+
         LessonRecord selected =
                 ViewCurator.table_Lessons.getSelectionModel().getSelectedItem();
- 
+
         if (selected == null) {
             ViewCurator.showError("A lesson must be selected in order to view.");
             return;
         }
- 
+
+        ViewLessonDetails.displayLessonDetails(ViewCurator.theStage, ViewCurator.theUser,
+                selected.getId(), User.Role.CURATOR);
     }
- 
+
+    /**********
+     * <p> Method: performAddSearchTerms() </p>
+     *
+     * <p> Description: Opens the Curator Search Terms page for the lesson selected in the
+     * lesson table, where the AI tool suggests search terms for that lesson and the curator
+     * can edit them and accept them. Displays an error message and stops if no lesson has
+     * been selected.</p>
+     */
+    protected static void performAddSearchTerms() {
+
+        LessonRecord selected =
+                ViewCurator.table_Lessons.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            ViewCurator.showError("A lesson must be selected in order to add search terms.");
+            return;
+        }
+
+        guiCuratorSearchTerms.ViewCuratorSearchTerms.displayCuratorSearchTerms(
+                ViewCurator.theStage, ViewCurator.theUser, selected.getId());
+    }
+
     /**********
      * <p> Method: performUpdate() </p>
      *
@@ -317,7 +342,7 @@ public class ControllerCurator {
         guiUserUpdate.ViewUserUpdate.displayUserUpdate(
                 ViewCurator.theStage, ViewCurator.theUser);
     }
- 
+
     /**********
      * <p> Method: performReturn() </p>
      *
@@ -327,7 +352,7 @@ public class ControllerCurator {
     protected static void performReturn() {
         // Curator Home navigation will be added here.
     }
- 
+
     /**********
      * <p> Method: performLogout() </p>
      *
@@ -336,7 +361,7 @@ public class ControllerCurator {
     protected static void performLogout() {
         guiUserLogin.ViewUserLogin.displayUserLogin(ViewCurator.theStage);
     }
- 
+
     /**********
      * <p> Method: performQuit() </p>
      *

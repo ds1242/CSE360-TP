@@ -77,11 +77,11 @@ public class Database {
 	private String currentLastName;
 	private String currentPreferredFirstName;
 	private String currentEmailAddress;
-	
+
 	private boolean[] currentRoles;
-	
+
 	private boolean currentOneTimePassword;
-	
+
 	private User currentUserDetails;
 	private boolean userUpToDate;
 
@@ -99,7 +99,7 @@ public class Database {
 	public Database() {
 		this.currentUserDetails = null;
 		this.userUpToDate = false;
-		
+
 		currentRoles = new boolean[Role.values().length];
 		for (int i = 0; i < currentRoles.length; i++) {
 			currentRoles[i] = false;
@@ -125,8 +125,8 @@ public class Database {
 	public Database(String databaseUrl) {
 		this.databaseUrl = databaseUrl;
 	}
-	
-	
+
+
 	/***
 	 * <p> Method: Database(Connection connection) </p>
 	 * <p>Description: Established a fake database for use with JUnit </p>
@@ -232,6 +232,72 @@ public class Database {
 		}
 	}
 
+	/*******
+	 * <p>
+	 * Method: setLessonSearchTerms(int lessonId, String searchTerms, String acceptedBy)
+	 * </p>
+	 *
+	 * <p>
+	 * Description: Stores the search terms a curator accepted for one lesson, together
+	 * with the curator who accepted them. The terms are held as a single comma separated
+	 * string in the LessonSearchTermsDB table, one row per lesson, so accepting terms for
+	 * one lesson never affects another. Accepting again replaces the stored terms. The
+	 * change is written immediately (auto-commit is on).
+	 * </p>
+	 *
+	 * @param lessonId    the lesson the terms belong to
+	 * @param searchTerms the accepted terms as a comma separated string
+	 * @param acceptedBy  the user name of the curator who accepted them
+	 *
+	 * @throws SQLException when the terms cannot be saved
+	 *
+	 */
+	public void setLessonSearchTerms(int lessonId, String searchTerms, String acceptedBy) throws SQLException {
+		String query = "MERGE INTO LessonSearchTermsDB "
+				+ "(lessonId, searchTerms, acceptedBy) KEY(lessonId) VALUES (?, ?, ?)";
+
+		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+			pstmt.setInt(1, lessonId);
+			pstmt.setString(2, searchTerms);
+			pstmt.setString(3, acceptedBy);
+			pstmt.executeUpdate();
+		}
+	}
+
+	/*******
+	 * <p>
+	 * Method: getLessonSearchTerms(int lessonId)
+	 * </p>
+	 *
+	 * <p>
+	 * Description: Retrieves the search terms a curator accepted for one lesson. A lesson
+	 * whose terms have never been accepted has no stored row, and an empty string is
+	 * returned for it, so callers can treat "no terms yet" and "terms cleared" alike.
+	 * </p>
+	 *
+	 * @param lessonId the lesson to read the terms of
+	 *
+	 * @return the accepted terms as a comma separated string, or an empty string when the
+	 *         lesson has none
+	 *
+	 * @throws SQLException when the terms cannot be read
+	 *
+	 */
+	public String getLessonSearchTerms(int lessonId) throws SQLException {
+		String query = "SELECT searchTerms FROM LessonSearchTermsDB " + "WHERE lessonId = ?";
+
+		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+			pstmt.setInt(1, lessonId);
+
+			try (ResultSet rs = pstmt.executeQuery()) {
+				if (!rs.next())
+					return "";
+				String terms = rs.getString(1);
+				return terms == null ? "" : terms;
+			}
+		}
+	}
+
 	/**
 	 * <p>
 	 * Method: getLessonDurationSum
@@ -300,12 +366,12 @@ public class Database {
 				+ "userName VARCHAR(255) UNIQUE, " + "password VARCHAR(255), " + "firstName VARCHAR(255), "
 				+ "middleName VARCHAR(255), " + "lastName VARCHAR (255), " + "preferredFirstName VARCHAR(255), "
 				+ "emailAddress VARCHAR(255), ";
-		
+
 		//Retrieve the database insert string for the user table by looping through the enumeration role value string.
 		for (Role role : User.Role.values()) {
 			userTable += role.getDatabaseRoleString() + " BOOL DEFAULT FALSE,";
 		}
-		
+
 		userTable += "oneTimePassword BOOL DEFAULT FALSE)";
 		statement.execute(userTable);
 
@@ -350,8 +416,14 @@ public class Database {
 		// A contributor with no row is treated as OFF.
 		String visibilityTable = "CREATE TABLE IF NOT EXISTS ContributorStatsVisibility ("
 				+ "userName VARCHAR(255) PRIMARY KEY, " + "statsVisible BOOL DEFAULT FALSE)";
-		statement.execute(visibilityTable);
-	}
+        statement.execute(visibilityTable);
+
+        String searchTermsTable = "CREATE TABLE IF NOT EXISTS LessonSearchTermsDB (" + "lessonId INT PRIMARY KEY, "
+        + "searchTerms VARCHAR(" + LessonsEvaluator.SEARCH_TERMS_MAX + "), " + "acceptedBy VARCHAR(255), "
+        + "FOREIGN KEY (lessonId) REFERENCES LessonsLearnedDB(id) ON DELETE CASCADE)";
+        statement.execute(searchTermsTable);
+    }
+
 
 	/*******
 	 * <p>
@@ -377,18 +449,18 @@ public class Database {
 		}
 		return true;
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @return
 	 */
 	public boolean isCurrentUserUpToDate() {
 		return (this.currentUserDetails != null && this.userUpToDate);
 	}
-	
-	
+
+
 	/**
-	 * 
+	 *
 	 * @param keyword
 	 * @return
 	 * @throws SQLException
@@ -459,11 +531,11 @@ public class Database {
 	public void register(User user) throws SQLException {
 		String insertUser = "INSERT INTO userDB (userName, password, firstName, middleName, "
 				+ "lastName, preferredFirstName, emailAddress, ";
-				
+
 				for (Role role : User.Role.values()) {
 					insertUser += role.getDatabaseRoleString() + ",";
 				}
-				
+
 				insertUser += " oneTimePassword) ";
 				insertUser += "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		try (PreparedStatement pstmt = connection.prepareStatement(insertUser)) {
@@ -496,10 +568,10 @@ public class Database {
 
 			currentRoles[Role.CURATOR.getRoleIndex()] = user.getCuratorRole();
 			pstmt.setBoolean(10, currentRoles[Role.CURATOR.getRoleIndex()]);
-			
+
 			currentRoles[Role.VIEWER.getRoleIndex()] = user.getViewerRole();
 			pstmt.setBoolean(11, currentRoles[Role.VIEWER.getRoleIndex()]);
-			
+
 			currentOneTimePassword = user.getOneTimePassword();
 			pstmt.setBoolean(12, currentOneTimePassword);
 
@@ -519,7 +591,7 @@ public class Database {
 	 * </p>
 	 *
 	 * @param filter provides a black-box filter for UserNames based on predicate.
-	 * 
+	 *
 	 * @return a list of userNames found in the database.
 	 */
 	public List<String> getUserList(Predicate<String> filter) {
@@ -547,7 +619,7 @@ public class Database {
 	 * <p>
 	 * Description: Retrieves the User list from the database.
 	 * </p>
-	 * 
+	 *
 	 * @return List(String)
 	 */
 	@SuppressWarnings("unused")
@@ -572,13 +644,13 @@ public class Database {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			ResultSet rs = pstmt.executeQuery();
 			while (rs.next()) {
-				
+
 				boolean[] roleValues = new boolean[User.Role.values().length];
-				
+
 				for (Role role : User.Role.values()) {
 					roleValues[role.getRoleIndex()] = rs.getBoolean(role.getDatabaseRoleString());
 				}
-				
+
 				users.add(new User(rs.getString("userName"), rs.getString("password"), rs.getString("firstName"),
 						rs.getString("middleName"), rs.getString("lastName"), rs.getString("preferredFirstName"),
 						rs.getString("emailAddress"), roleValues, rs.getBoolean("oneTimePassword")));
@@ -588,7 +660,7 @@ public class Database {
 		}
 		return users;
 	}
-	
+
 	/*******
 	 * <p>
 	 * Method: boolean loginRole(User user, Role role)
@@ -710,11 +782,11 @@ public class Database {
 	 * <p>
 	 * Method: String generateOneTimePassword()
 	 * </p>
-	 * 
+	 *
 	 * <p>
 	 * Description: Generates a unique one time password, 6 characters in length.
-	 * 
-	 * 
+	 *
+	 *
 	 * @return String of 6 character UUID.
 	 */
 	public String generateOneTimePassword() {
@@ -885,7 +957,7 @@ public class Database {
 	 * @param username        is the username of the user
 	 *
 	 * @param password        is the new password for the user
-	 * 
+	 *
 	 * @param oneTimePassword is the flag for a OTP.
 	 *
 	 */
@@ -911,7 +983,7 @@ public class Database {
 	 * <p>
 	 * Description: Updates the Users Password
 	 * </p>
-	 * 
+	 *
 	 * @param username is the current Users UserName
 	 * @param password is the current Users Password
 	 */
@@ -1276,7 +1348,7 @@ public class Database {
 			return false;
 		}
 	}
-	
+
 	public User getCurrentUserAccountDetails(String username) {
 		String query = "SELECT * FROM userDB WHERE username = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
@@ -1297,8 +1369,8 @@ public class Database {
 				columnIndex++;
 			}
 			boolean c_OneTimePassword = rs.getBoolean(columnIndex);
-			
-			return new User(c_Username, c_Password, c_FirstName, c_MiddleName, c_LastName, 
+
+			return new User(c_Username, c_Password, c_FirstName, c_MiddleName, c_LastName,
 					c_PreferredFirstName, c_EmailAddress,
 					roles, c_OneTimePassword);
 		} catch (SQLException e) {
@@ -1327,11 +1399,10 @@ public class Database {
 	 *
 	 */
 	public boolean updateUserRole(String username, Role role, boolean value) {
-		String query = "UPDATE userDB SET ? = ? WHERE username = ?";
+		String query = "UPDATE userDB SET " + role.getDatabaseRoleString() + " = ? WHERE username = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
-			pstmt.setString(1, role.getDatabaseRoleString());
-			pstmt.setString(2, Boolean.toString(value).toUpperCase());
-			pstmt.setString(3, username);
+			pstmt.setBoolean(1, value);
+			pstmt.setString(2, username);
 			pstmt.executeUpdate();
 			currentRoles[role.getRoleIndex()] = value;
 			return true;
@@ -1464,11 +1535,11 @@ public class Database {
 	 * @return true if this user plays an Admin role, else false
 	 *
 	 */
-	
+
 	public boolean[] getCurrentRoles() {
 		return this.currentRoles;
 	}
-	
+
 	public boolean getCurrentAdminRole() {
 		return currentRoles[Role.ADMIN.getRoleIndex()];
 	};
@@ -1504,9 +1575,9 @@ public class Database {
 	public boolean getCurrentCuratorRole() {
 		return currentRoles[Role.CURATOR.getRoleIndex()];
 	};
-	
+
 	/**
-	 * 
+	 *
 	 * @return
 	 */
 	public boolean getCurrentViewerRole() {
@@ -1530,14 +1601,14 @@ public class Database {
 	};
 
 	/*-*******************************************************************************************
-	
+
 	Lessons Learned (HW2)
-	
+
 	Unlike most methods in this class, the lesson methods throw SQLException instead of catching
 	it.  The Contributor pages must tell the user "Unable to connect to database at this time..."
 	(Story 2) rather than show an empty list as if it were correct, and they can only do that if
 	the failure reaches them.
-	
+
 	 */
 
 	/*******

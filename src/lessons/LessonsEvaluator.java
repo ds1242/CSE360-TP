@@ -3,6 +3,7 @@ package lessons;
 import java.util.List;
 
 import entityClasses.LessonRecord;
+import entityClasses.User;
 
 /*******
  * <p> Title: LessonsEvaluator Class </p>
@@ -102,6 +103,32 @@ public class LessonsEvaluator {
 			"Experience effort entry must be at least 20 characters long and no longer than "
 			+ "2,000 characters.";
 
+
+	/*-*******************************************************************************************
+
+	Limits and error messages for curator search terms
+
+	 */
+
+	/** Number of search terms the AI tool is asked for and the most a curator may accept */
+	public static final int SEARCH_TERMS_COUNT = 5;
+	/** Minimum number of characters in a single search term */
+	public static final int SEARCH_TERM_MIN = 2;
+	/** Maximum number of characters in a single search term */
+	public static final int SEARCH_TERM_MAX = 50;
+	/** Maximum number of characters in the whole comma separated list (also the database
+	 * column size) */
+	public static final int SEARCH_TERMS_MAX = 500;
+
+	/** Shown when Accept is pressed with no search terms entered */
+	public static final String SEARCH_TERMS_EMPTY_ERROR =
+			"At least one search term is required.";
+	/** Shown when more than SEARCH_TERMS_COUNT search terms were entered */
+	public static final String SEARCH_TERMS_COUNT_ERROR =
+			"No more than 5 search terms may be accepted for one lesson.";
+	/** Shown when one of the search terms is too short or too long */
+	public static final String SEARCH_TERM_LENGTH_ERROR =
+			"Each search term must be at least 2 characters long and no longer than 50 characters.";
 
 	/*-*******************************************************************************************
 
@@ -356,6 +383,43 @@ public class LessonsEvaluator {
 	}
 
 
+	/**********
+	 * <p> Method: evaluateSearchTerms(String) </p>
+	 *
+	 * <p> Description: Checks the comma separated search terms a curator is about to accept for
+	 * a lesson. The list must hold between 1 and SEARCH_TERMS_COUNT terms, and each term must be
+	 * 2-50 characters after trimming. Empty entries between commas are ignored rather than
+	 * reported, because a trailing comma left while editing is not a mistake worth stopping on.
+	 * The check stays here so the test bed can run exactly the check the GUI does.</p>
+	 *
+	 * @param searchTerms	the comma separated terms shown in the search terms box
+	 * @return "" if valid, otherwise every error message, separated by newlines
+	 */
+	public static String evaluateSearchTerms(String searchTerms) {
+		if (searchTerms == null || searchTerms.trim().isEmpty()) return SEARCH_TERMS_EMPTY_ERROR;
+
+		StringBuilder errors = new StringBuilder();
+		int count = 0;
+		boolean lengthReported = false;
+
+		for (String term : searchTerms.split(",")) {
+			String trimmedTerm = term.trim();
+
+			if (trimmedTerm.isEmpty()) continue;
+			count++;
+
+			if (!lengthReported
+					&& !isLengthBetween(trimmedTerm, SEARCH_TERM_MIN, SEARCH_TERM_MAX)) {
+				addError(errors, SEARCH_TERM_LENGTH_ERROR);
+				lengthReported = true;
+			}
+		}
+
+		if (count == 0) addError(errors, SEARCH_TERMS_EMPTY_ERROR);
+		if (count > SEARCH_TERMS_COUNT) addError(errors, SEARCH_TERMS_COUNT_ERROR);
+		return errors.toString();
+	}
+
 	/*-*******************************************************************************************
 
 	Selection evaluators (Stories 3, 5, and 6)
@@ -462,6 +526,26 @@ public class LessonsEvaluator {
 		if (lesson == null) return LESSON_NOT_FOUND_ERROR;
 		if (!lesson.getCreatorUsername().equals(username)) return VIEW_PERMISSION_ERROR;
 		return "";
+	}
+
+ 	/**********
+	 * <p> Method: evaluateCanView(LessonRecord, User) </p>
+	 *
+	 * <p> Description: The read rule for every role. A contributor may view the lessons they
+	 * created (Story 3). A curator may view any lesson, because curating a lesson they cannot
+	 * read is not possible. A viewer may view any lesson, which is the whole point of the role.
+	 * Anyone else is limited to their own lessons, so the owner-only rule still applies to a
+	 * user holding neither role.</p>
+	 *
+	 * @param lesson	the lesson being opened, or null if it is no longer in the database
+	 * @param user		the logged-in user opening it
+	 * @return "" if this user may view the lesson, otherwise the reason they may not
+	 */
+	public static String evaluateCanView(LessonRecord lesson, User user) {
+		if (lesson == null) return LESSON_NOT_FOUND_ERROR;
+		if (user == null) return VIEW_PERMISSION_ERROR;
+		if (user.getCuratorRole() || user.getViewerRole()) return "";
+		return evaluateCanView(lesson, user.getUserName());
 	}
 
 	/**********
