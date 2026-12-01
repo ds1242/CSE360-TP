@@ -62,8 +62,7 @@ public class ControllerLessonDetails {
 		String problem = "";
 		try {
 			lesson = ModelLessonDetails.loadLesson(ViewLessonDetails.theLessonId);
-			if (!ViewLessonDetails.theUser.getViewerRole())
-				problem = LessonsEvaluator.evaluateCanView(lesson, ViewLessonDetails.theUser.getUserName());
+            problem = LessonsEvaluator.evaluateCanView(lesson, ViewLessonDetails.theUser);
 		} catch (SQLException e) {
 			e.printStackTrace();
 			problem = ModelLessonDetails.DATABASE_ERROR;
@@ -172,6 +171,8 @@ public class ControllerLessonDetails {
 	 * list so any change made here is shown. </p>
 	 */
 	protected static void performReturn() {
+		ViewContributorLessons.displayContributorLessons(ViewLessonDetails.theStage,
+				ViewLessonDetails.theUser);
 		if (ViewLessonDetails.theUser.getViewerRole()) {
 			ViewViewerHome.displayViewerHome(ViewLessonDetails.theStage, ViewLessonDetails.theUser);
 		} else {
@@ -223,18 +224,25 @@ public class ControllerLessonDetails {
 		ViewLessonDetails.showLock(ViewLessonDetails.label_Effort, ViewLessonDetails.text_Effort,
 				ViewLessonDetails.EFFORT_LABEL, lesson.isEffortLocked());
 
-		// Story 3: a lesson with a locked field shows Delete as a grayed-out button. Story 5
-		// also blocks deleting a lesson someone else has changed, so that disables it too.
-		boolean canDelete = !lesson.isLocked() && !lesson.isAlteredByAnother();
-		ViewLessonDetails.button_Save.setDisable(false);
-		ViewLessonDetails.button_Delete.setDisable(!canDelete);
-		ViewLessonDetails.button_AddExperience.setDisable(false);
+        // Story 3: a lesson with a locked field shows Delete as a grayed-out button. Story 5
+        // also blocks deleting a lesson someone else has changed, so that disables it too.
+        boolean isOwner = lesson.getCreatorUsername().equals(ViewLessonDetails.theUser.getUserName());
+        boolean canDelete = isOwner && !lesson.isLocked() && !lesson.isAlteredByAnother();
+        ViewLessonDetails.button_Save.setDisable(!isOwner);
+        ViewLessonDetails.button_Delete.setDisable(!canDelete);
+        ViewLessonDetails.button_AddExperience.setDisable(!isOwner);
 
-		if (!canDelete)
-			ViewLessonDetails.label_LockNote.setText("Fields marked (Locked) cannot be edited, and "
-					+ "this lesson cannot be deleted.");
-		else
-			ViewLessonDetails.label_LockNote.setText("");
+        if (!isOwner) {
+            ViewLessonDetails.label_LockNote.setText("This lesson belongs to "
+                + lesson.getCreatorUsername() + " and is shown read only.");
+        }
+        else if (!canDelete) {
+            ViewLessonDetails.label_LockNote.setText("Fields marked (Locked) cannot be edited, and "
+                + "this lesson cannot be deleted.");
+        }
+        else {
+            ViewLessonDetails.label_LockNote.setText("");
+        }
 	}
 
 	// Private helper: empty and disable the form when there is no lesson that may be shown

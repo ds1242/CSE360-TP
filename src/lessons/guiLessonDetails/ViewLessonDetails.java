@@ -19,6 +19,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import entityClasses.User.Role;
 import lessons.LessonsEvaluator;
 
 
@@ -122,6 +123,7 @@ public class ViewLessonDetails {
 	protected static int theLessonId;			// The database id of the lesson being shown
 
 	protected static Scene theLessonDetailsScene;	// The shared Scene each invocation populates
+    protected static Role theReturnRole;		// Which page Return goes back to
 
 
 	/*-*******************************************************************************************
@@ -151,13 +153,34 @@ public class ViewLessonDetails {
 	 * @param lessonId specifies the database id of the lesson to show
 	 *
 	 */
-	public static void displayLessonDetails(Stage ps, User user, int lessonId) {
-		theStage = ps;
-		theUser = user;
-		theLessonId = lessonId;
-		if (theView == null) theView = new ViewLessonDetails();	// Instantiate singleton
-		ControllerLessonDetails.repaintTheWindow();
+ 	public static void displayLessonDetails(Stage ps, User user, int lessonId) {
+		displayLessonDetails(ps, user, lessonId, Role.CONTRIBUTOR);
 	}
+
+    /**********
+     * <p> Method: displayLessonDetails(Stage ps, User user, int lessonId, Role returnRole) </p>
+     *
+     * <p> Description: Displays the Lesson Details page and records which role's page the
+     * Return button goes back to, so a curator returns to the Curator page and a viewer to the
+     * View All Lessons page instead of landing on the contributor's My Lessons page.</p>
+     *
+     * @param ps specifies the JavaFX Stage to be used for this GUI and it's methods
+     *
+     * @param user specifies the User viewing the lesson
+     *
+     * @param lessonId specifies the database id of the lesson to show
+     *
+     * @param returnRole specifies the role whose page the Return button goes back to
+     *
+     */
+    public static void displayLessonDetails(Stage ps, User user, int lessonId, Role returnRole) {
+        theStage = ps;
+        theUser = user;
+        theLessonId = lessonId;
+        theReturnRole = returnRole;
+        if (theView == null) theView = new ViewLessonDetails();	// Instantiate singleton
+        ControllerLessonDetails.repaintTheWindow();
+    }
 
 	/**********
 	 * <p> Method: ViewRoleViewer() </p>
