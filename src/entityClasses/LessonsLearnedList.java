@@ -65,7 +65,7 @@ public class LessonsLearnedList {
 	 * @param lesson	the lesson to add
 	 */
 	public void addLesson(LessonRecord lesson) {
-		if (lesson != null) lessons.add(lesson);
+		if (lesson != null && !lessons.contains(lesson)) lessons.add(lesson);
 	}
 
 	/**********
@@ -92,12 +92,12 @@ public class LessonsLearnedList {
 		return lessons.get(index);
 	}
 
-	/** 
+	/**
 	 * <p> Method: size() </p>
 	 * @return the number of lessons in this list */
 	public int size() { return lessons.size(); }
 
-	/** 
+	/**
 	 * <p> Method: isEmpty()</p>
 	 * <p> Description: A flag for if the array list of lessons is empty or not. </p>
 	 * @return true if this list holds no lessons. */
