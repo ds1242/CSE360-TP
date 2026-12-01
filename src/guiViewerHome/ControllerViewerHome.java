@@ -2,6 +2,7 @@ package guiViewerHome;
 
 import java.sql.SQLException;
 
+import applicationMain.Logger;
 import entityClasses.LessonRecord;
 import entityClasses.LessonsLearnedList;
 import guiUserLogin.ViewUserLogin;
@@ -57,9 +58,17 @@ public class ControllerViewerHome {
 	 */
 	protected static void repaintTheWindow() {
 		ViewViewerHome.label_UserDetails.setText("User: " + ViewViewerHome.theUser.getUserName());
-
+		LessonsLearnedList lessons = null;
 		try {
-			LessonsLearnedList lessons = ModelViewerHome.loadAllLessons();
+			String keywordTextString = ViewViewerHome.text_KeywordSearch.getText().trim();
+			if (keywordTextString != null && !keywordTextString.isEmpty()) {
+				lessons = ModelViewerHome.loadSearchedLessons(keywordTextString);
+				if (lessons.isEmpty()) {
+					lessons = ModelViewerHome.loadAllLessons();
+				}
+			} else {
+				lessons = ModelViewerHome.loadAllLessons();
+			}
 			setTableWithLessons(lessons);
 		}
 		catch (SQLException e) {
@@ -84,8 +93,11 @@ public class ControllerViewerHome {
 	 */
 	protected static void performViewLesson() {
 		LessonRecord selected = ViewViewerHome.table_Lessons.getSelectionModel().getSelectedItem();
-		ViewLessonDetails.displayLessonDetails(ViewViewerHome.theStage,
-				ViewViewerHome.theUser, selected.getId());
+		if (selected != null) {
+			ViewLessonDetails.displayLessonDetails(ViewViewerHome.theStage, ViewViewerHome.theUser, selected.getId());
+		} else {
+			//Display alert pop-up.
+		}
 	}
 	
 	private static void setLessonCountLabel(int size) {
@@ -102,6 +114,46 @@ public class ControllerViewerHome {
 		ViewViewerHome.table_Lessons.setItems(FXCollections.observableArrayList(list.getLessons()));
 		setLessonCountLabel(list.size());
 		ViewViewerHome.label_Message.setText("");
+	}
+	
+	protected static void setDefaultLessonTable() {
+		ViewViewerHome.text_KeywordSearch.clear();
+		try {
+			LessonsLearnedList learnedList = ModelViewerHome.loadAllLessons();
+			setTableWithLessons(learnedList);
+		} catch (SQLException e) {
+			e.printStackTrace();
+			ViewViewerHome.table_Lessons.setItems(FXCollections.observableArrayList());
+			setLessonCountLabel(0);
+			ViewViewerHome.showError(ModelViewerHome.DATABASE_ERROR);
+		}
+	}
+	
+	protected static void performkeywordLessonSearch() {
+		String searchTerms = ViewViewerHome.text_KeywordSearch.getText().trim();
+		if (searchTerms != null  && !searchTerms.isEmpty()) { //valid search-able text.
+			try {
+				LessonsLearnedList learnedList = ModelViewerHome.loadSearchedLessons(searchTerms);
+				if (learnedList != null && !learnedList.isEmpty()) {
+					setTableWithLessons(learnedList);
+				} else {
+					//Spawn alert box...
+					ViewViewerHome.alert_NoLessonsFound.setTitle("No Lessons Found");
+					ViewViewerHome.alert_NoLessonsFound.setHeaderText("There were no lessons found with the search terms:");
+					ViewViewerHome.alert_NoLessonsFound.setContentText("[ " + searchTerms + " ]");
+					ViewViewerHome.alert_NoLessonsFound.show();
+				}
+			} catch (SQLException e) {
+				Logger.getLogger().logError("Issue with loading a list of lessons by a search term! See below...");
+				Logger.getLogger().logError(e.getMessage());
+				e.printStackTrace();
+			}
+		} else { //invalid or blank text. Need to throw alert.
+			ViewViewerHome.alert_NoLessonsFound.setTitle("Can't process a blank search!!!");
+			ViewViewerHome.alert_NoLessonsFound.setHeaderText("To search for a specific lesson, try typing in a category or a word you may be looking for!");
+			ViewViewerHome.alert_NoLessonsFound.setContentText("");
+			ViewViewerHome.alert_NoLessonsFound.show();
+		}
 	}
 
 	/**********

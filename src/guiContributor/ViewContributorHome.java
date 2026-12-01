@@ -11,6 +11,7 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import database.Database;
 import entityClasses.User;
+import entityClasses.User.Role;
 
 
 
@@ -82,7 +83,7 @@ public class ViewContributorHome {
 	
 
 	private static Scene theViewRole1HomeScene;	// The shared Scene each invocation populates
-	protected static final int theRole = 2;		// Admin: 1; Contributor: 2; Role2: 3
+	protected static final int theRole = Role.CONTRIBUTOR.getRoleIndex();		// Admin: 1; Contributor: 2; Role2: 3
 	
 	private VBox buttonDiv;
 	

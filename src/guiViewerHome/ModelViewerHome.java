@@ -53,4 +53,8 @@ public class ModelViewerHome {
 	protected static LessonsLearnedList loadAllLessons() throws SQLException {
 		return theDatabase.getAllLessons();
 	}
+	
+	protected static LessonsLearnedList loadSearchedLessons(String searchterms) throws SQLException {
+		return theDatabase.searchLessons(searchterms);
+	}
 }

@@ -3,8 +3,10 @@ package lessons.guiLessonDetails;
 import java.sql.SQLException;
 import java.util.Optional;
 
-import javafx.scene.control.ButtonType;
 import entityClasses.LessonRecord;
+import guiUserLogin.ViewUserLogin;
+import guiViewerHome.ViewViewerHome;
+import javafx.scene.control.ButtonType;
 import lessons.LessonsEvaluator;
 import lessons.guiContributorLessons.ViewContributorLessons;
 import lessons.guiLessonExperience.ViewLessonExperience;
@@ -57,11 +59,11 @@ public class ControllerLessonDetails {
 				+ ViewLessonDetails.theUser.getUserName());
 
 		LessonRecord lesson = null;
-		String problem;
+		String problem = "";
 		try {
 			lesson = ModelLessonDetails.loadLesson(ViewLessonDetails.theLessonId);
-			problem = LessonsEvaluator.evaluateCanView(lesson,
-					ViewLessonDetails.theUser.getUserName());
+			if (!ViewLessonDetails.theUser.getViewerRole())
+				problem = LessonsEvaluator.evaluateCanView(lesson, ViewLessonDetails.theUser.getUserName());
 		} catch (SQLException e) {
 			e.printStackTrace();
 			problem = ModelLessonDetails.DATABASE_ERROR;
@@ -170,8 +172,11 @@ public class ControllerLessonDetails {
 	 * list so any change made here is shown. </p>
 	 */
 	protected static void performReturn() {
-		ViewContributorLessons.displayContributorLessons(ViewLessonDetails.theStage,
-				ViewLessonDetails.theUser);
+		if (ViewLessonDetails.theUser.getViewerRole()) {
+			ViewViewerHome.displayViewerHome(ViewLessonDetails.theStage, ViewLessonDetails.theUser);
+		} else {
+			ViewContributorLessons.displayContributorLessons(ViewLessonDetails.theStage, ViewLessonDetails.theUser);
+		}
 	}
 
 	/**********
@@ -182,7 +187,7 @@ public class ControllerLessonDetails {
 	 * start the process of setting up an account. </p>
 	 */
 	protected static void performLogout() {
-		guiUserLogin.ViewUserLogin.displayUserLogin(ViewLessonDetails.theStage);
+		ViewUserLogin.displayUserLogin(ViewLessonDetails.theStage);
 	}
 
 	/**********

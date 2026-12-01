@@ -108,16 +108,18 @@ public class ControllerContributorLessons {
 	 * contributor stays on this page and the reason is shown.</p>
 	 */
 	protected static void performViewLesson() {
-		LessonRecord selected = ViewContributorLessons.table_Lessons.getSelectionModel()
-				.getSelectedItem();
-		String problem = ModelContributorLessons.checkCanView(selected,
-				ViewContributorLessons.theUser.getUserName());
-		if (!problem.isEmpty()) {
-			ViewContributorLessons.showError(problem);
-			return;
+		LessonRecord selected = ViewContributorLessons.table_Lessons.getSelectionModel().getSelectedItem();
+		if (selected != null) {
+			String problem = ModelContributorLessons.checkCanView(selected,
+					ViewContributorLessons.theUser.getUserName());
+			if (!problem.isEmpty()) {
+				ViewContributorLessons.showError(problem);
+				return;
+			}
+			ViewLessonDetails.displayLessonDetails(ViewContributorLessons.theStage, ViewContributorLessons.theUser, selected.getId());
+		} else {
+			//display alert...
 		}
-		ViewLessonDetails.displayLessonDetails(ViewContributorLessons.theStage,
-				ViewContributorLessons.theUser, selected.getId());
 	}
 
 	/**********
