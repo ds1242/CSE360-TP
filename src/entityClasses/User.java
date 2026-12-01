@@ -26,32 +26,33 @@ public class User {
     private String preferredFirstName;
     private String emailAddress;
     private boolean otp;
-    
+
     private boolean[] roles;
-    
+    private Role activeRole;
+
     public enum Role {
-    	
+
     	ADMIN(0, "adminRole"),
     	CONTRIBUTOR(1, "contributorRole"),
     	CURATOR(2, "curatorRole"),
     	VIEWER(3, "viewerRole");
-    	
+
     	private int roleIndex;
     	private String databaseRoleString;
-    	
+
     	private Role(int roleIndex, String databaseRoleString) {
     		this.roleIndex = roleIndex;
     		this.databaseRoleString = databaseRoleString;
     	}
-    	
+
     	public int getRoleIndex() {
     		return this.roleIndex;
     	}
-    	
+
     	public String getDatabaseRoleString() {
     		return this.databaseRoleString;
     	}
-    	
+
     }
 
 
@@ -83,15 +84,15 @@ public class User {
         this.preferredFirstName = pfn;
         this.emailAddress = ea;
         this.otp = otp;
-        
+
         roles = roleValues;
     }
-    
+
     /**
-     * 
+     *
      * @return
      */
-    
+
     public static boolean[] getBlankRolesArray() {
     	return new boolean[Role.values().length];
     }
@@ -134,10 +135,10 @@ public class User {
     public void setCuratorUser(boolean role) {
     	this.roles[Role.CURATOR.roleIndex] = role;
     }
-    
-    
+
+
     /**
-     * 
+     *
      * @param role
      */
     public void setViewerUser(boolean role) {
@@ -221,6 +222,9 @@ public class User {
     // Gets the current value of the Student role attribute.
     public String getEmailAddress() { return emailAddress; }
 
+
+    public Role getActiveRole() { return activeRole; }
+
     public void setUserName(String s) { userName = s; }
     public void setPassword(String s) { password = s; }
     public void setFirstName(String s) { firstName = s; }
@@ -229,6 +233,7 @@ public class User {
     public void setPreferredFirstName(String s) { preferredFirstName = s; }
     public void setEmailAddress(String s) { emailAddress = s; }
     public void setOneTimePassword(boolean otp) { this.otp = otp; }
+    public void setActiveRole(Role role) { this.activeRole = role; }
 
     /*****
      * <p> Method: String getAdminRole() </p>
@@ -262,14 +267,14 @@ public class User {
      */
     // Gets the current value of the role2 attribute.
     public boolean getCuratorRole() { return this.roles[Role.CURATOR.roleIndex]; }
-    
-    
+
+
     /**
-     * 
+     *
      * @return
      */
     public boolean getViewerRole() { return this.roles[Role.VIEWER.roleIndex]; }
-    
+
     /*****
      * <p> Method: String getOneTimePassword() </p>
      *

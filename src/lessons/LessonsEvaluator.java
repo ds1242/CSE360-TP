@@ -574,7 +574,7 @@ public class LessonsEvaluator {
 	public static String evaluateCanDelete(LessonRecord lesson, String username) {
 		if (lesson == null) return LESSON_NOT_FOUND_ERROR;
 		if (!lesson.getCreatorUsername().equals(username)) return DELETE_PERMISSION_ERROR;
-		if (lesson.isLocked() || lesson.isAlteredByAnother()) return DELETE_BLOCKED_ERROR;
+		if (lesson.isAnyLocked() || lesson.isAlteredByAnother()) return DELETE_BLOCKED_ERROR;
 		return "";
 	}
 

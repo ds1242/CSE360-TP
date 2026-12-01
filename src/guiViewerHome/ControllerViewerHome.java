@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import applicationMain.Logger;
 import entityClasses.LessonRecord;
 import entityClasses.LessonsLearnedList;
+import entityClasses.User.Role;
 import guiUserLogin.ViewUserLogin;
 import guiUserUpdate.ViewUserUpdate;
 import javafx.collections.FXCollections;
@@ -91,15 +92,20 @@ public class ControllerViewerHome {
 	 * (Story 3). If nothing is selected, the lesson is gone, or it belongs to someone else, the
 	 * contributor stays on this page and the reason is shown.</p>
 	 */
-	protected static void performViewLesson() {
-		LessonRecord selected = ViewViewerHome.table_Lessons.getSelectionModel().getSelectedItem();
-		if (selected != null) {
-			ViewLessonDetails.displayLessonDetails(ViewViewerHome.theStage, ViewViewerHome.theUser, selected.getId());
-		} else {
-			//Display alert pop-up.
-		}
-	}
-	
+    protected static void performViewLesson() {
+        LessonRecord selected = ViewViewerHome.table_Lessons.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            ViewLessonDetails.displayLessonDetails(
+                ViewViewerHome.theStage,
+                ViewViewerHome.theUser,
+                selected.getId(),
+                Role.VIEWER
+            );
+        } else {
+            //Display alert pop-up.
+        }
+    }
+
 	private static void setLessonCountLabel(int size) {
 		String tempString = "There ";
 		if (size == 1) {
@@ -109,13 +115,13 @@ public class ControllerViewerHome {
 		}
 		ViewViewerHome.label_LessonCount.setText(tempString);
 	}
-	
+
 	protected static void setTableWithLessons(LessonsLearnedList list) {
 		ViewViewerHome.table_Lessons.setItems(FXCollections.observableArrayList(list.getLessons()));
 		setLessonCountLabel(list.size());
 		ViewViewerHome.label_Message.setText("");
 	}
-	
+
 	protected static void setDefaultLessonTable() {
 		ViewViewerHome.text_KeywordSearch.clear();
 		try {
@@ -128,7 +134,7 @@ public class ControllerViewerHome {
 			ViewViewerHome.showError(ModelViewerHome.DATABASE_ERROR);
 		}
 	}
-	
+
 	protected static void performkeywordLessonSearch() {
 		String searchTerms = ViewViewerHome.text_KeywordSearch.getText().trim();
 		if (searchTerms != null  && !searchTerms.isEmpty()) { //valid search-able text.

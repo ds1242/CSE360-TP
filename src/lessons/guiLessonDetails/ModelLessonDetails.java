@@ -4,6 +4,8 @@ import java.sql.SQLException;
 
 import database.Database;
 import entityClasses.LessonRecord;
+import entityClasses.User;
+import lessons.lessonLock.LessonLock;
 import lessons.LessonsEvaluator;
 
 /*******
@@ -32,6 +34,14 @@ public class ModelLessonDetails {
 	// Reference for the in-memory database so this package has access
 	private static Database theDatabase = applicationMain.FoundationsMain.database;
 
+	/** Shown when a user who is not a curator tries to change a lock */
+	protected static final String LOCK_PERMISSION_ERROR =
+			"Only a curator may lock or unlock a lesson's fields.";
+
+	/** Shown when a user who is not acting as a curator tries to change a lock */
+	protected static final String LOCK_ROLE_ERROR =
+			"You must be acting as a curator to lock or unlock a lesson's fields.";
+
 	/**
 	 * Default constructor is not used.
 	 */
@@ -48,6 +58,31 @@ public class ModelLessonDetails {
 	 */
 	protected static LessonRecord loadLesson(int lessonId) throws SQLException {
 		return theDatabase.getLesson(lessonId);
+	}
+
+ 	/**********
+	 * <p> Method: setFieldLock(int, String, boolean, User) </p>
+	 *
+	 * <p> Description: Locks or unlocks one field of one lesson. The request goes through
+	 * LessonLock, so the curator rule is decided in one place rather than by this page, and a
+	 * requester who is not a curator changes nothing.</p>
+	 *
+	 * @param lessonId	the database id of the lesson
+	 * @param field		LessonRecord.FIELD_TITLE, FIELD_DESCRIPTION, FIELD_CATEGORY, or FIELD_EFFORT
+	 * @param locked	true to lock the field, false to unlock it
+	 * @param requester	the user asking for the change
+	 * @return "" if the lock was changed, otherwise the message to show
+	 */
+	protected static String setFieldLock(int lessonId, String field, boolean locked,
+			User requester) {
+		try {
+			if (!new LessonLock(theDatabase).setFieldLock(lessonId, field, locked, requester))
+				return LOCK_PERMISSION_ERROR;
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return DATABASE_ERROR;
+		}
+		return "";
 	}
 
 	/**********

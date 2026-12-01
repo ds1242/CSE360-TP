@@ -333,6 +333,44 @@ public class ControllerCurator {
     }
 
     /**********
+     * <p> Method: performLockLesson() </p>
+     *
+     * <p> Description: Retrieves the lesson selected in the lesson table.
+     * Displays an error message and stops if no lesson has been selected.</p>
+     */
+    protected static void performLockLesson() {
+        LessonRecord selected = ViewCurator.table_Lessons.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            ViewCurator.showError("A lesson must be selected in order to lock it.");
+            return;
+        }
+
+        boolean shouldLock = !selected.isAllLocked();
+        String problem = "";
+
+        try {
+            boolean lockSuccess = ModelCurator.setLessonLock(
+                selected.getId(),
+                shouldLock,
+                ViewCurator.theUser
+            );
+            if (!lockSuccess) problem = "Only a curator may change the locks on a lesson.";
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+            problem = DATABASE_ERROR;
+        }
+
+        repaintTheWindow();
+
+        if (!problem.isEmpty())
+            ViewCurator.showError(problem);
+        else
+            ViewCurator.showSuccess("Lesson \"" + selected.getTitle() + "\" is now "
+                    + (shouldLock ? "locked." : "unlocked."));
+    }
+
+    /**********
      * <p> Method: performUpdate() </p>
      *
      * <p> Description: Directs the currently logged-in curator to the

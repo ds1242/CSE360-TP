@@ -179,10 +179,10 @@ public class ModelCuratorSearchTerms {
      * <p> Method: normalizeTerms(String rawTerms) </p>
      *
      * <p> Description: Turns whatever arrives into the one list shape this page stores. Each
-     * line and each comma starts a new term, bullet and numbering characters the AI tool may
-     * have added are stripped, blank and repeated terms are dropped, and no more than
-     * SEARCH_TERMS_COUNT terms are kept. Comparison is case-insensitive, so "H2" and "h2" are
-     * the same term, and the first spelling is the one kept.</p>
+     * line and each comma starts a new term, surrounding spaces are dropped, and so are blank
+     * and repeated terms, and no more than SEARCH_TERMS_COUNT terms are kept. Comparison is
+     * case-insensitive, so "H2" and "h2" are the same term, and the first spelling is the one
+     * kept.</p>
      *
      * @param rawTerms the terms as typed by the curator or returned by the AI tool
      * @return the cleaned terms as a comma separated string, or an empty string if none remain
@@ -194,7 +194,7 @@ public class ModelCuratorSearchTerms {
         List<String> seen = new ArrayList<>();
 
         for (String piece : rawTerms.split("[,\n\r]")) {
-            String term = stripListMarkers(piece);
+            String term = piece.trim();
 
             if (term.isEmpty()) continue;
 
@@ -207,40 +207,6 @@ public class ModelCuratorSearchTerms {
         }
 
         return String.join(", ", terms);
-    }
-
-    /**********
-     * <p> Method: stripListMarkers(String term) </p>
-     *
-     * <p> Description: Removes the bullet, dash, numbering and quotation characters an AI
-     * reply often carries, leaving the term itself.</p>
-     *
-     * @param term one piece of the AI reply or of the curator's text
-     * @return the trimmed term without its list markers
-     */
-    private static String stripListMarkers(String term) {
-        String cleaned = term.trim();
-
-        int start = 0;
-        while (start < cleaned.length()) {
-            char c = cleaned.charAt(start);
-            if (c == '+' || c == '-' || c == '*' || c == '.' || c == ')' || c == '"'
-                    || c == '\'' || c == ' ' || Character.isDigit(c))
-                start++;
-            else
-                break;
-        }
-        cleaned = cleaned.substring(start);
-
-        int end = cleaned.length();
-        while (end > 0) {
-            char c = cleaned.charAt(end - 1);
-            if (c == '.' || c == '"' || c == '\'' || c == ' ')
-                end--;
-            else
-                break;
-        }
-        return cleaned.substring(0, end);
     }
 
     /**********
