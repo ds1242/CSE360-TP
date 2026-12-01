@@ -10,6 +10,7 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -472,7 +473,9 @@ public class Database {
 		if (keyword == null || keyword.trim().isEmpty()) {
 			return results;
 		}
-		String word = keyword.trim().toLowerCase();
+
+		String whole_keyword = keyword.trim().toLowerCase();
+        String[] words = whole_keyword.split("\s+");
 
 		// Check each lesson's title, description, and category
 		for (LessonRecord lesson : getAllLessons().getLessons()) {
@@ -480,7 +483,17 @@ public class Database {
 			String description = lesson.getDescription().toLowerCase();
 			String category = lesson.getCategory().toLowerCase();
 
-			if (title.contains(word) || description.contains(word) || category.contains(word)) {
+            String searchTerms = lesson.getSearchTerms();
+            if (searchTerms != null) {
+                for (String word : words) {
+                    if (searchTerms.contains(word)) {
+                        results.addLesson(lesson);
+                        break;
+                    }
+                }
+            }
+
+			if (title.contains(whole_keyword) || description.contains(whole_keyword) || category.contains(whole_keyword)) {
 				results.addLesson(lesson);
 			}
 		}
@@ -1736,7 +1749,7 @@ public class Database {
 		String query = "SELECT * FROM LessonsLearnedDB WHERE id = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setInt(1, lessonId);
-			return readLessons(pstmt).getLesson(0);
+            return readLessons(pstmt).getLesson(0);
 		}
 	}
 
@@ -2056,11 +2069,13 @@ public class Database {
 		try (ResultSet rs = pstmt.executeQuery()) {
 			while (rs.next()) {
 				Timestamp created = rs.getTimestamp("createdAt");
-				result.addLesson(new LessonRecord(rs.getInt("id"), rs.getString("title"), rs.getString("description"),
-						rs.getString("category"), rs.getFloat("effortHours"), rs.getString("creatorUsername"),
-						created == null ? null : created.toLocalDateTime(), rs.getBoolean("titleLocked"),
-						rs.getBoolean("descriptionLocked"), rs.getBoolean("categoryLocked"),
-						rs.getBoolean("effortLocked"), rs.getString("lastModifiedBy")));
+                LessonRecord lesson = new LessonRecord(rs.getInt("id"), rs.getString("title"), rs.getString("description"),
+                    rs.getString("category"), rs.getFloat("effortHours"), rs.getString("creatorUsername"),
+                    created == null ? null : created.toLocalDateTime(), rs.getBoolean("titleLocked"),
+                    rs.getBoolean("descriptionLocked"), rs.getBoolean("categoryLocked"),
+                    rs.getBoolean("effortLocked"), rs.getString("lastModifiedBy"));
+                lesson.setSearchTerms(getLessonSearchTerms(rs.getInt("id")));
+				result.addLesson(lesson);
 			}
 		}
 		return result;

@@ -45,6 +45,7 @@ public class LessonRecord extends LessonsLearned {
 	public static final String FIELD_EFFORT = "effort";
 
 
+
 	/*-*******************************************************************************************
 
 	Attributes
@@ -59,7 +60,7 @@ public class LessonRecord extends LessonsLearned {
 	private boolean categoryLocked;			// deleting the lesson (Stories 3 and 5)
 	private boolean effortLocked;
 	private String lastModifiedBy;			// Who last changed the lesson; null if never changed
-
+    private String searchTerms;
 
 	/*-*******************************************************************************************
 
@@ -67,7 +68,9 @@ public class LessonRecord extends LessonsLearned {
 
 	 */
 
-	/**********
+
+
+    /**********
 	 * <p> Method: LessonRecord(...) </p>
 	 *
 	 * <p> Description: Builds a stored lesson from the values read back from the database (or
@@ -100,6 +103,7 @@ public class LessonRecord extends LessonsLearned {
 		this.categoryLocked = categoryLocked;
 		this.effortLocked = effortLocked;
 		this.lastModifiedBy = lastModifiedBy;
+        this.searchTerms = null;
 	}
 
 
@@ -109,42 +113,52 @@ public class LessonRecord extends LessonsLearned {
 
 	 */
 
-	/** 
+	/**
 	 * <p> Method: getId()</p>
 	 * @return the database id of this lesson */
 	public int getId() { return id; }
 
-	/**  
+	/**
 	 * <p> Method: getCreatorUsername()</p>
 	 * @return the username of the contributor who created this lesson */
 	public String getCreatorUsername() { return creatorUsername; }
 
-	/**  
+	/**
 	 * <p> Method: getCreateAt()</p>
 	 * @return the date and time this lesson was created */
 	public LocalDateTime getCreatedAt() { return createdAt; }
 
-	/**  
+	/**
+	 * <p> Method: getSearchTerms()</p>
+	 * @return the curator search terms for this lesson */
+	public String getSearchTerms() { return searchTerms; }
+
+	/**
+	 * <p> Method: setSearchTerms()</p>
+	 * @return set the curator search terms for this lesson */
+    public void setSearchTerms(String searchTerms) { this.searchTerms = searchTerms; }
+
+	/**
 	 * <p> Method: isTitleLocked()</p>
 	 * @return true if a curator has locked the title */
 	public boolean isTitleLocked() { return titleLocked; }
 
-	/**  
+	/**
 	 * <p> Method: isDescriptionLocked()</p>
 	 * @return true if a curator has locked the description */
 	public boolean isDescriptionLocked() { return descriptionLocked; }
 
-	/**  
+	/**
 	 * <p> Method: isCategoryLocked()</p>
 	 * @return true if a curator has locked the category */
 	public boolean isCategoryLocked() { return categoryLocked; }
 
-	/**  
+	/**
 	 * <p> Method: isEffortLocked()</p>
 	 * @return true if a curator has locked the effort */
 	public boolean isEffortLocked() { return effortLocked; }
 
-	/**  
+	/**
 	 * <p> Method: getLastModifiedBy()</p>
 	 * @return the username of whoever last changed this lesson, or null if never changed */
 	public String getLastModifiedBy() { return lastModifiedBy; }
