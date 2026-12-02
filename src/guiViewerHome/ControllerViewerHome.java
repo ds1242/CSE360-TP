@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import applicationMain.Logger;
 import entityClasses.LessonRecord;
 import entityClasses.LessonsLearnedList;
+import entityClasses.User.Role;
 import guiUserLogin.ViewUserLogin;
 import guiUserUpdate.ViewUserUpdate;
 import javafx.collections.FXCollections;
@@ -94,7 +95,7 @@ public class ControllerViewerHome {
 	protected static void performViewLesson() {
 		LessonRecord selected = ViewViewerHome.table_Lessons.getSelectionModel().getSelectedItem();
 		if (selected != null) {
-			ViewLessonDetails.displayLessonDetails(ViewViewerHome.theStage, ViewViewerHome.theUser, selected.getId());
+			ViewLessonDetails.displayLessonDetails(ViewViewerHome.theStage, ViewViewerHome.theUser, selected.getId(), Role.VIEWER);
 		} else {
 			//Display alert pop-up.
 		}
