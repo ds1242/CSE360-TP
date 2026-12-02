@@ -26,10 +26,10 @@ import lessons.LessonsEvaluator;
 /*******
  * <p> Title: ViewViewerHome Class. </p>
  *
- * <p> Description: The Java/FX-based "My Lessons" page. It lists every lesson learned the
- * logged-in contributor has created, showing each lesson's title, category, effort, and the
+ * <p> Description: The Java/FX-based "Lessons Learned" page. It lists every lesson learned 
+ * created, showing each lesson's title, category, effort, and the
  * date it was created (User Story 2). A lesson selected in the table can be opened on the Lesson
- * Details page (Story 3), given experience information (Story 6), or deleted (Story 5).</p>
+ * Details page (Story 3)</p>
  *
  * <p> The lessons are loaded fresh from the database every time the page is displayed, so the
  * list always reflects lessons that were added, updated, or deleted since the last visit, and
@@ -37,11 +37,13 @@ import lessons.LessonsEvaluator;
  *
  * <p> The table is built the same way as the table on the Admin List Users page, so both list
  * pages in the application look and behave alike.</p>
+ * 
+ * <p>Lessons can be searched using keywords that look at 
+ * title, category, description, or search terms of a lesson</p>
  *
  * @author Shane McPhillips
  *
- * @version 1.00	2026-10-07 Initial version for HW2
- * @version 1.01	2026-10-07 View Lesson, Add Experience, and Delete Lesson buttons
+ * @version 1.00	2026-11-25 Initial version for TP3
  */
  
 public class ViewViewerHome {
@@ -178,7 +180,7 @@ public class ViewViewerHome {
 		theContributorLessonsScene = new Scene(theRootPane, width, height);
  
 		// GUI Area 1
-		label_PageTitle.setText("My Lessons Learned");
+		label_PageTitle.setText("Lessons Learned");
 		setupLabelUI(label_PageTitle, "Arial", 28, width, Pos.CENTER, 0, 5);
  
 		label_UserDetails.setText("User: " + theUser.getUserName());

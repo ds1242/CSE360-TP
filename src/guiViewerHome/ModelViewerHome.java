@@ -54,6 +54,17 @@ public class ModelViewerHome {
 		return theDatabase.getAllLessons();
 	}
 	
+	/**
+	 * Searches the database for lessons that match the given search terms.
+	 * The search itself is done by the database; this method passes it along.
+	 *
+	 * @param searchterms the text to search for in each lesson's title,
+	 *                    description, and category
+	 * @return the matching lessons; empty if no lessons match or the search
+	 *         text is blank, never {@code null}
+	 * @throws SQLException if the lessons cannot be read from the database
+	 * @see Database#searchLessons(String)
+	 */
 	protected static LessonsLearnedList loadSearchedLessons(String searchterms) throws SQLException {
 		return theDatabase.searchLessons(searchterms);
 	}

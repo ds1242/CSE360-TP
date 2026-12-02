@@ -100,6 +100,14 @@ public class ControllerViewerHome {
 		}
 	}
 	
+	/**
+	 * Updates the lesson count label with a sentence giving the number of lessons
+	 * shown in the table. The wording is singular for exactly one lesson
+	 * ("There is 1 lesson to view.") and plural for any other count, including
+	 * zero ("There are 0 lessons to view.").
+	 *
+	 * @param size the number of lessons currently shown in the table
+	 */
 	private static void setLessonCountLabel(int size) {
 		String tempString = "There ";
 		if (size == 1) {
@@ -110,11 +118,30 @@ public class ControllerViewerHome {
 		ViewViewerHome.label_LessonCount.setText(tempString);
 	}
 	
+	/**
+	 * Fills the lessons table with the lessons in the given list, updates the
+	 * lesson count label to match, and clears any message on screen.
+	 *
+	 * @param list the lessons to show in the table; must not be {@code null}
+	 */
 	protected static void setTableWithLessons(LessonsLearnedList list) {
 		ViewViewerHome.table_Lessons.setItems(FXCollections.observableArrayList(list.getLessons()));
 		setLessonCountLabel(list.size());
 		ViewViewerHome.label_Message.setText("");
 	}
+	
+	/**
+	 * Resets the viewer home page to its default state: clears the keyword search
+	 * field and loads every lesson from the database into the table.
+	 * <p>
+	 * If the database cannot be read, this method handles the error itself and
+	 * throws nothing. It prints the stack trace, empties the table, sets the
+	 * lesson count to zero, and shows {@link ModelViewerHome#DATABASE_ERROR} to
+	 * the user.
+	 *
+	 * @see ModelViewerHome#loadAllLessons()
+	 * @see #setTableWithLessons(LessonsLearnedList)
+	 */
 	
 	protected static void setDefaultLessonTable() {
 		ViewViewerHome.text_KeywordSearch.clear();
@@ -129,6 +156,29 @@ public class ControllerViewerHome {
 		}
 	}
 	
+	/**
+	 * Searches for lessons that match the text in the keyword search field and
+	 * shows the results in the lessons table. Spaces at the start and end of the
+	 * search text are removed before searching.
+	 * <p>
+	 * What happens depends on the search text and the result:
+	 * <ul>
+	 *   <li><b>Matches found:</b> the table is filled with the matching lessons
+	 *       and the lesson count label is updated.</li>
+	 *   <li><b>No matches:</b> an alert tells the user that no lessons matched
+	 *       the search terms and shows the terms they searched for. The table
+	 *       keeps what it was showing before.</li>
+	 *   <li><b>Blank search:</b> an alert tells the user to type in a category
+	 *       or keyword. The database is not searched.</li>
+	 *   <li><b>Database error:</b> the error is written to the {@link Logger}
+	 *       and the stack trace is printed. The user sees no message, and the
+	 *       table is not changed.</li>
+	 * </ul>
+	 *
+	 * @see ModelViewerHome#loadSearchedLessons(String)
+	 * @see #setTableWithLessons(LessonsLearnedList)
+	 */
+	
 	protected static void performkeywordLessonSearch() {
 		String searchTerms = ViewViewerHome.text_KeywordSearch.getText().trim();
 		if (searchTerms != null  && !searchTerms.isEmpty()) { //valid search-able text.
@@ -139,18 +189,21 @@ public class ControllerViewerHome {
 				} else {
 					//Spawn alert box...
 					ViewViewerHome.alert_NoLessonsFound.setTitle("No Lessons Found");
-					ViewViewerHome.alert_NoLessonsFound.setHeaderText("There were no lessons found with the search terms:");
+					ViewViewerHome.alert_NoLessonsFound.setHeaderText("There were no lessons found "
+							+ "with the search terms:");
 					ViewViewerHome.alert_NoLessonsFound.setContentText("[ " + searchTerms + " ]");
 					ViewViewerHome.alert_NoLessonsFound.show();
 				}
 			} catch (SQLException e) {
-				Logger.getLogger().logError("Issue with loading a list of lessons by a search term! See below...");
+				Logger.getLogger().logError("Issue with loading a list of lessons "
+						+ "by a search term! See below...");
 				Logger.getLogger().logError(e.getMessage());
 				e.printStackTrace();
 			}
 		} else { //invalid or blank text. Need to throw alert.
 			ViewViewerHome.alert_NoLessonsFound.setTitle("Can't process a blank search!!!");
-			ViewViewerHome.alert_NoLessonsFound.setHeaderText("To search for a specific lesson, try typing in a category or a word you may be looking for!");
+			ViewViewerHome.alert_NoLessonsFound.setHeaderText("To search for a specific lesson, "
+					+ "try typing in a category or a word you may be looking for!");
 			ViewViewerHome.alert_NoLessonsFound.setContentText("");
 			ViewViewerHome.alert_NoLessonsFound.show();
 		}
