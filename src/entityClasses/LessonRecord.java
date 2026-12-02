@@ -163,12 +163,19 @@ public class LessonRecord extends LessonsLearned {
 	 * @return the username of whoever last changed this lesson, or null if never changed */
 	public String getLastModifiedBy() { return lastModifiedBy; }
 
+    /**
+     * <p> Method: isAllLocked()</p>
+     * @return true if all lesson fields are locked */
+    public boolean isAllLocked() {
+		return titleLocked && descriptionLocked && categoryLocked && effortLocked;
+    }
+
 	/**********
-	 * <p> Method: isLocked() </p>
+	 * <p> Method: isAnyLocked() </p>
 	 *
 	 * @return true if any field of this lesson is locked, which means it cannot be deleted
 	 */
-	public boolean isLocked() {
+	public boolean isAnyLocked() {
 		return titleLocked || descriptionLocked || categoryLocked || effortLocked;
 	}
 

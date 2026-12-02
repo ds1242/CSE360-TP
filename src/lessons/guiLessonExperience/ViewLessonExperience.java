@@ -1,6 +1,7 @@
 package lessons.guiLessonExperience;
 
 import entityClasses.User;
+import entityClasses.User.Role;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -113,6 +114,7 @@ public class ViewLessonExperience {
 	protected static Pane theRootPane;			// The Pane that holds all the GUI widgets
 	protected static User theUser;				// The current logged in User
 	protected static int theLessonId;			// The database id of the lesson
+	protected static Role theReturnRole;		// Which role's page Return goes back to
 	protected static LessonExperience theSelectedExperience;	// The entry being edited, or null
 																// when adding a new entry
 
@@ -147,12 +149,33 @@ public class ViewLessonExperience {
 	 *
 	 */
 	public static void displayLessonExperience(Stage ps, User user, int lessonId) {
+		displayLessonExperience(ps, user, lessonId, Role.CONTRIBUTOR);
+	}
+
+	/**********
+	 * <p> Method: displayLessonExperience(Stage ps, User user, int lessonId, Role returnRole) </p>
+	 *
+	 * <p> Description: Displays the Lesson Experience page and records which role's page the
+	 * Return button goes back to, so a user who reached it while acting as a curator or a viewer
+	 * is not sent to the contributor's My Lessons page.</p>
+	 *
+	 * @param ps specifies the JavaFX Stage to be used for this GUI and it's methods
+	 *
+	 * @param user specifies the User adding the experience
+	 *
+	 * @param lessonId specifies the database id of the lesson
+	 *
+	 * @param returnRole specifies the role whose page the Return button goes back to
+	 *
+	 */
+	public static void displayLessonExperience(Stage ps, User user, int lessonId, Role returnRole) {
 		theStage = ps;
 		theUser = user;
 		theLessonId = lessonId;
-		if (theView == null) theView = new ViewLessonExperience();	// Instantiate singleton
-		ControllerLessonExperience.repaintTheWindow();
-	}
+		theReturnRole = returnRole;
+ 		if (theView == null) theView = new ViewLessonExperience();	// Instantiate singleton
+ 		ControllerLessonExperience.repaintTheWindow();
+ 	}
 
 	/**********
 	 * <p> Method: ViewLessonExperience() </p>

@@ -2,9 +2,11 @@ package lessons.guiLessonDetails;
 
 import java.time.format.DateTimeFormatter;
 
+import entityClasses.LessonRecord;
 import entityClasses.User;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.Cursor;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -31,7 +33,7 @@ import lessons.LessonsEvaluator;
  * information (Story 3), lets the contributor change the fields that are not locked and save
  * them (Story 4), and delete the lesson (Story 5).</p>
  *
- * <p> A locked field is disabled (grayed out) and its label ends in "(Locked)", so the
+ * <p> A locked field is disabled (grayed out) and carries a closed padlock, so the
  * contributor can tell at a glance which fields can be managed. When any field is locked, the
  * Delete button is grayed out as well.</p>
  *
@@ -59,7 +61,7 @@ public class ViewLessonDetails {
 	protected static final DateTimeFormatter DATE_FORMAT =
 			DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-	// The field labels without the "(Locked)" marker, which the Controller adds when needed
+    // The field labels. A field's lock state is shown by the padlock beside it, not in the label
 	protected static final String TITLE_LABEL = "Title (" + LessonsEvaluator.TITLE_MIN + "-"
 			+ LessonsEvaluator.TITLE_MAX + " characters):";
 	protected static final String DESCRIPTION_LABEL = "Description ("
@@ -67,6 +69,10 @@ public class ViewLessonDetails {
 	protected static final String CATEGORY_LABEL = "Category:";
 	protected static final String EFFORT_LABEL = "Effort (hours):";
 
+	/** Shown beside a field whose value is locked */
+    protected static final String LOCKED_ICON = "\uf023";
+	/** Shown beside a field a curator may still lock */
+	protected static final String UNLOCKED_ICON = "\uf09c";
 
 	// GUI Area 1: It informs the user about the purpose of this page, whose account is being used,
 	// and a button to allow this user to update the account settings
@@ -80,6 +86,11 @@ public class ViewLessonDetails {
 	// GUI Area 2: the lesson's creation date, a note explaining locks, and the lesson form
 	protected static Label label_Created = new Label();
 	protected static Label label_LockNote = new Label();
+
+    protected static Label label_TitleLocked = new Label();
+    protected static Label label_DescLocked = new Label();
+    protected static Label label_CategoryLocked = new Label();
+    protected static Label label_EffortLocked = new Label();
 
 	protected static Label label_Title = new Label(TITLE_LABEL);
 	protected static TextField text_Title = new TextField();
@@ -215,9 +226,15 @@ public class ViewLessonDetails {
 		setupLabelUI(label_LockNote, "Arial", 14, 510, Pos.BASELINE_LEFT, 270, 105);
 		label_LockNote.setTextFill(Color.DARKORANGE);
 
+		setupLabelUI(label_TitleLocked, "Arial", 14, 15, Pos.BASELINE_LEFT, 5, 142);
+		label_TitleLocked.setOnMouseClicked((_) -> {
+			ControllerLessonDetails.performToggleFieldLock(LessonRecord.FIELD_TITLE); });
 		setupLabelUI(label_Title, "Arial", 16, 240, Pos.BASELINE_LEFT, 20, 142);
 		setupTextUI(text_Title, 510, 270, 138);
 
+		setupLabelUI(label_DescLocked, "Arial", 14, 15, Pos.BASELINE_LEFT, 5, 182);
+		label_DescLocked.setOnMouseClicked((_) -> {
+			ControllerLessonDetails.performToggleFieldLock(LessonRecord.FIELD_DESCRIPTION); });
 		setupLabelUI(label_Description, "Arial", 16, 240, Pos.BASELINE_LEFT, 20, 182);
 		text_Description.setWrapText(true);
 		text_Description.setFont(Font.font("Arial", 14));
@@ -231,6 +248,9 @@ public class ViewLessonDetails {
 			label_DescriptionCount.setText(newValue.trim().length() + " characters");
 		});
 
+		setupLabelUI(label_CategoryLocked, "Arial", 14, 15, Pos.BASELINE_LEFT, 5, 295);
+		label_CategoryLocked.setOnMouseClicked((_) -> {
+			ControllerLessonDetails.performToggleFieldLock(LessonRecord.FIELD_CATEGORY); });
 		setupLabelUI(label_Category, "Arial", 16, 240, Pos.BASELINE_LEFT, 20, 295);
 		combobox_Category.getItems().setAll(LessonsEvaluator.CATEGORIES);
 		combobox_Category.setPromptText("<Select a Category>");
@@ -238,6 +258,9 @@ public class ViewLessonDetails {
 		combobox_Category.setLayoutY(291);
 		combobox_Category.setPrefWidth(250);
 
+		setupLabelUI(label_EffortLocked, "Arial", 14, 15, Pos.BASELINE_LEFT, 5, 335);
+		label_EffortLocked.setOnMouseClicked((_) -> {
+			ControllerLessonDetails.performToggleFieldLock(LessonRecord.FIELD_EFFORT); });
 		setupLabelUI(label_Effort, "Arial", 16, 240, Pos.BASELINE_LEFT, 20, 335);
 		setupTextUI(text_Effort, 120, 270, 331);
 
@@ -278,8 +301,10 @@ public class ViewLessonDetails {
 		theRootPane.getChildren().addAll(
 			label_PageTitle, label_UserDetails, button_UpdateThisUser, line_Separator1,
 			label_Created, label_LockNote,
-			label_Title, text_Title, label_Description, text_Description, label_DescriptionCount,
-			label_Category, combobox_Category, label_Effort, text_Effort,
+			label_TitleLocked, label_Title, text_Title,
+            label_DescLocked, label_Description, text_Description, label_DescriptionCount,
+			label_CategoryLocked, label_Category, combobox_Category,
+            label_EffortLocked, label_Effort, text_Effort,
 			button_Save, button_Delete, button_AddExperience, label_Message,
 			line_Separator4, button_Return, button_Logout, button_Quit);
 	}
@@ -291,19 +316,35 @@ public class ViewLessonDetails {
 
 	 */
 
-	/**********
-	 * Show whether one field is locked: a locked field is disabled (grayed out) and its label
-	 * ends in "(Locked)"; an unlocked field is enabled and keeps its normal label.
-	 *
-	 * @param label		the field's label
-	 * @param input		the field's input widget
-	 * @param text		the label text without the lock marker
-	 * @param locked	true if the field is locked
-	 */
-	protected static void showLock(Label label, Control input, String text, boolean locked) {
-		label.setText(locked ? text + " (Locked)" : text);
-		input.setDisable(locked);
-	}
+    /**********
+     * Show whether one field is locked. A locked field is disabled (grayed out) and carries a
+     * closed padlock. A curator also sees an open padlock beside an unlocked field, because that
+     * padlock is what they click to lock it; everyone else sees a padlock only when the field is
+     * locked.
+     *
+     * @param lockIcon	the padlock beside the field
+     * @param label		the field's label
+     * @param input		the field's input widget
+     * @param text		the label text
+     * @param isLocked	true if the field is locked
+     * @param isCurator	true if the logged-in user may change this lock
+     */
+    protected static void showLock(
+        Label lockLabel,
+        Label label,
+        Control input,
+        String text,
+        boolean isLocked,
+        boolean isCurator
+    ) {
+        label.setText(text);
+        input.setDisable(isLocked);
+        lockLabel.setText(isLocked ? LOCKED_ICON : UNLOCKED_ICON);
+        lockLabel.setFont(Font.font("Arial", isLocked ? 14 : 12));
+        lockLabel.setTextFill(isLocked ? Color.RED : Color.GREEN);
+        lockLabel.setVisible(isLocked || isCurator);
+        lockLabel.setCursor(isCurator ? Cursor.HAND : Cursor.DEFAULT);
+    }
 
 	/**********
 	 * Show one or more error messages in red.

@@ -52,6 +52,7 @@ public class ViewCurator {
     protected static TableColumn<LessonRecord, String> tablecol_Created = new TableColumn<>("Date Created");
     protected static Button button_ViewLesson = new Button("View Lesson");
     protected static Button button_AddSearchTerms = new Button("Add Search Terms");
+    protected static Button button_LockLesson = new Button("Lock Lesson");
 
     protected static Label label_Contributor = new Label("Contributor:");
     protected static ComboBox<String> combo_Contributor = new ComboBox<>();
@@ -70,7 +71,7 @@ public class ViewCurator {
     protected static Pane theRootPane;
     protected static User theUser;
     protected static Scene theCuratorScene;
-    
+
     private static final int theRole = Role.CURATOR.getRoleIndex();
 
     /**********
@@ -103,7 +104,7 @@ public class ViewCurator {
 
         theRootPane = new Pane();
         theCuratorScene = new Scene(theRootPane, width, height);
-        
+
         applicationMain.FoundationsMain.activeHomePage = theRole;
 
         label_PageTitle.setText("Curator: Lessons Learned");
@@ -153,9 +154,14 @@ public class ViewCurator {
             ControllerCurator.performViewLesson();
         });
 
-        setupButtonUI(button_AddSearchTerms, "Dialog", 16, 190, Pos.CENTER, 210, 360);
+        setupButtonUI(button_AddSearchTerms, "Dialog", 16, 170, Pos.CENTER, 210, 360);
         button_AddSearchTerms.setOnAction((_) -> {
             ControllerCurator.performAddSearchTerms();
+        });
+
+        setupButtonUI(button_LockLesson, "Dialog", 16, 170, Pos.CENTER, 210+190, 360);
+        button_LockLesson.setOnAction((_) -> {
+            ControllerCurator.performLockLesson();
         });
 
         setupLabelUI(label_Contributor, "Arial", 16, 100, Pos.BASELINE_LEFT, 20, 415);
@@ -198,7 +204,7 @@ public class ViewCurator {
         });
 
         theRootPane.getChildren().addAll(label_PageTitle, label_UserDetails, button_UpdateThisUser, line_Separator1,
-                label_LessonCount, table_Lessons, button_ViewLesson, button_AddSearchTerms,
+                label_LessonCount, table_Lessons, button_ViewLesson, button_AddSearchTerms, button_LockLesson,
                 label_Contributor, combo_Contributor, check_ShowStats, label_Message, line_Separator4,
                 button_Return, button_Logout, button_Quit);
     }

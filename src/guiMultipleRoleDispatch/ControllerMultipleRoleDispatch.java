@@ -75,15 +75,19 @@ public class ControllerMultipleRoleDispatch {
 		}
 
 		if (role == Role.ADMIN) {
+            theUser.setActiveRole(Role.ADMIN);
 			guiAdminHome.ViewAdminHome.displayAdminHome(theStage, theUser);
 
 		} else if (role == Role.CONTRIBUTOR) {
+            theUser.setActiveRole(Role.CONTRIBUTOR);
 			guiContributor.ViewContributorHome.displayContributorHome(theStage, theUser);
 
 		} else if (role == Role.CURATOR) {
+            theUser.setActiveRole(Role.CURATOR);
 			guiCurator.ViewCurator.displayCurator(theStage, theUser);
 
 		} else if (role == Role.VIEWER) {
+            theUser.setActiveRole(Role.VIEWER);
 			guiViewerHome.ViewViewerHome.displayViewerHome(theStage, theUser);
 
  		} else {

@@ -10,6 +10,7 @@ import entityClasses.LessonExperience;
 import entityClasses.LessonRecord;
 import lessons.LessonsEvaluator;
 import entityClasses.TeammateEffort;
+import entityClasses.User.Role;
 import lessons.guiContributorLessons.ViewContributorLessons;
 
 /*******
@@ -250,8 +251,11 @@ public class ControllerLessonExperience {
 	 * <p> Description: This method returns the user to the My Lessons page. </p>
 	 */
 	protected static void performReturn() {
-		ViewContributorLessons.displayContributorLessons(ViewLessonExperience.theStage,
-				ViewLessonExperience.theUser);
+		switch (ViewLessonExperience.theReturnRole) {
+			case Role.CURATOR -> guiCurator.ViewCurator.displayCurator(ViewLessonExperience.theStage, ViewLessonExperience.theUser);
+			case Role.VIEWER  -> guiViewerHome.ViewViewerHome.displayViewerHome(ViewLessonExperience.theStage, ViewLessonExperience.theUser);
+			default           -> ViewContributorLessons.displayContributorLessons(ViewLessonExperience.theStage, ViewLessonExperience.theUser);
+		}
 	}
 
 	/**********
