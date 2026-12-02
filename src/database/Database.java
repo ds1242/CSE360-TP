@@ -83,9 +83,6 @@ public class Database {
 
 	private boolean currentOneTimePassword;
 
-	private User currentUserDetails;
-	private boolean userUpToDate;
-
 	/*******
 	 * <p>
 	 * Method: Database
@@ -98,8 +95,6 @@ public class Database {
 	 */
 
 	public Database() {
-		this.currentUserDetails = null;
-		this.userUpToDate = false;
 
 		currentRoles = new boolean[Role.values().length];
 		for (int i = 0; i < currentRoles.length; i++) {
@@ -452,19 +447,21 @@ public class Database {
 	}
 
 	/**
+	 * Finds every lesson whose title, description, or category contains the
+	 * given keyword. Upper and lower case are ignored, and spaces at the start
+	 * and end of the keyword are removed before searching.
+	 * <p>
+	 * The whole keyword is matched as one piece of text. It is not split into
+	 * separate words, so {@code "unit testing"} matches only lessons that contain
+	 * that exact phrase. A keyword can also match part of a word: {@code "test"}
+	 * matches "testing" and "contest".
 	 *
-	 * @return
-	 */
-	public boolean isCurrentUserUpToDate() {
-		return (this.currentUserDetails != null && this.userUpToDate);
-	}
-
-
-	/**
-	 *
-	 * @param keyword
-	 * @return
-	 * @throws SQLException
+	 * @param keyword the text to search for; if {@code null}, empty, or only
+	 *                spaces, no search is done and an empty list is returned
+	 * @return a list of the matching lessons, in the order they come from
+	 *         {@link #getAllLessons()}; empty if nothing matches, never
+	 *         {@code null}
+	 * @throws SQLException if the lessons cannot be read from the database
 	 */
 	public LessonsLearnedList searchLessons(String keyword) throws SQLException {
 		LessonsLearnedList results = new LessonsLearnedList();
@@ -1361,7 +1358,23 @@ public class Database {
 			return false;
 		}
 	}
-
+	
+	/**
+	 * Looks up a user by username and builds a {@link User} object from their
+	 * row in the user database. The object includes the user's name, email
+	 * address, password, roles, and whether they are using a one-time password.
+	 * <p>
+	 * The columns are read by position, so this method depends on the column
+	 * order of {@code userDB}: username, password, first name, middle name,
+	 * last name, preferred first name, email address, then one column for each
+	 * role in {@code currentRoles} (in the same order), and last the one-time
+	 * password flag. If the table's columns are changed or reordered, this
+	 * method must be updated to match.
+	 *
+	 * @param username the username of the account to load
+	 * @return the user's account details, or {@code null} if no account has
+	 *         that username or the database could not be read
+	 */
 	public User getCurrentUserAccountDetails(String username) {
 		String query = "SELECT * FROM userDB WHERE username = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
@@ -1553,6 +1566,18 @@ public class Database {
 		return this.currentRoles;
 	}
 
+	/*******
+	 * <p>
+	 * Method: boolean getCurrentAdminRole()
+	 * </p>
+	 *
+	 * <p>
+	 * Description: Get the current user's role attribute.
+	 * </p>
+	 *
+	 * @return true if this user plays an admin role, else false
+	 *
+	 */
 	public boolean getCurrentAdminRole() {
 		return currentRoles[Role.ADMIN.getRoleIndex()];
 	};
@@ -1575,23 +1600,31 @@ public class Database {
 
 	/*******
 	 * <p>
-	 * Method: boolean getCurrentNewRole2()
+	 * Method: boolean getCurrentCuratorRole()
 	 * </p>
 	 *
 	 * <p>
-	 * Description: Get the current user's Reviewer role attribute.
+	 * Description: Get the current user's Curator role attribute.
 	 * </p>
 	 *
-	 * @return true if this user plays a Reviewer role, else false
+	 * @return true if this user plays a Curator role, else false
 	 *
 	 */
 	public boolean getCurrentCuratorRole() {
 		return currentRoles[Role.CURATOR.getRoleIndex()];
 	};
 
-	/**
+	/*******
+	 * <p>
+	 * Method: boolean getCurrentViewerRole()
+	 * </p>
 	 *
-	 * @return
+	 * <p>
+	 * Description: Get the current user's viewer role attribute.
+	 * </p>
+	 *
+	 * @return true if this user plays a viewer role, else false
+	 *
 	 */
 	public boolean getCurrentViewerRole() {
 		return currentRoles[Role.VIEWER.getRoleIndex()];

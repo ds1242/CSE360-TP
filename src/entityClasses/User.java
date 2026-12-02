@@ -28,27 +28,68 @@ public class User {
     private boolean otp;
 
     private boolean[] roles;
-    private Role activeRole;
-
+    
+    /**
+     * The roles a user can have in the application. A user can have more than
+     * one role at a time.
+     * <p>
+     * Each role has two values:
+     * <ul>
+     *   <li>a <b>role index</b>, which is its position in a user's
+     *       {@code boolean[]} roles array, and</li>
+     *   <li>a <b>database role string</b>, which is the name of the column in
+     *       the user database that stores whether a user has that role.</li>
+     * </ul>
+     * The constants are listed in the same order as the role columns in the
+     * user database. Adding, removing, or reordering a role means the database
+     * columns must be changed to match.
+     */
     public enum Role {
-
+    	
+    	/** An administrator, who manages user accounts and their roles. */
     	ADMIN(0, "adminRole"),
+    	/** A contributor, who can submit new lessons learned. */
     	CONTRIBUTOR(1, "contributorRole"),
+    	/** A curator, who reviews and manages lessons that have been submitted. */
     	CURATOR(2, "curatorRole"),
+    	/** A viewer, who can browse and search lessons. */
     	VIEWER(3, "viewerRole");
-
+    	
+    	/** This role's position in a user's roles array. */
     	private int roleIndex;
+    	/** The name of the user database column that stores this role. */
     	private String databaseRoleString;
-
+    	
+    	/**
+         * Creates a role constant with its array position and database column name.
+         *
+         * @param roleIndex          the role's position in a user's roles array
+         * @param databaseRoleString the name of the database column for this role
+         */
     	private Role(int roleIndex, String databaseRoleString) {
     		this.roleIndex = roleIndex;
     		this.databaseRoleString = databaseRoleString;
     	}
-
+    	
+    	/**
+         * Returns this role's position in a user's {@code boolean[]} roles array.
+         * For example, {@code roles[Role.CURATOR.getRoleIndex()]} tells whether
+         * a user is a curator.
+         *
+         * @return this role's index, from {@code 0} to one less than the number
+         *         of roles
+         */
     	public int getRoleIndex() {
     		return this.roleIndex;
     	}
-
+    	
+    	/**
+         * Returns the name of the user database column that stores whether a
+         * user has this role.
+         *
+         * @return the database column name for this role, such as
+         *         {@code "adminRole"}
+         */
     	public String getDatabaseRoleString() {
     		return this.databaseRoleString;
     	}
