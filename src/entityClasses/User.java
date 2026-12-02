@@ -29,6 +29,8 @@ public class User {
 
     private boolean[] roles;
     
+    private Role activeRole;
+    
     /**
      * The roles a user can have in the application. A user can have more than
      * one role at a time.
