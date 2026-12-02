@@ -26,7 +26,7 @@ import javafx.scene.control.ComboBox;
  * directly on the test thread. No database or logged-in user is needed.
  * </p>
  */
-class ModelAIToolsTest {
+public class ModelAIToolsTest {
 
 	/**********
 	 * <p>
@@ -39,7 +39,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@BeforeAll
-	static void initJavaFX() {
+	public static void initJavaFX() {
 		try {
 			Platform.startup(() -> {
 			});
@@ -60,7 +60,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@BeforeEach
-	void clearComboBox() {
+	public void clearComboBox() {
 		ViewAITools.combobox_ToolSelect = new ComboBox<String>(
 				FXCollections.observableArrayList(ViewAITools.CATEGORIES));
 		ViewAITools.label_Message.setText("");
@@ -83,7 +83,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testCategorySelected() {
+	public void testCategorySelected() {
 		ViewAITools.combobox_ToolSelect.getSelectionModel().select("Write");
 
 		assertEquals("Write", ViewAITools.combobox_ToolSelect.getValue());
@@ -100,7 +100,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testCategoryNotSelected() {
+	public void testCategoryNotSelected() {
 		ControllerAITools.performAsk();
 
 		assertNull(ViewAITools.combobox_ToolSelect.getValue());
@@ -119,7 +119,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testDescriptionEntered() {
+	public void testDescriptionEntered() {
 		ViewAITools.combobox_ToolSelect.getSelectionModel().select("Write");
 		ViewAITools.text_Description.setText("A test description goes here that is valid in length");
 		ControllerAITools.performAsk();
@@ -139,7 +139,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testDescriptionNull() {
+	public void testDescriptionNull() {
 		ViewAITools.combobox_ToolSelect.getSelectionModel().select("Write");
 		ViewAITools.text_Description.setText(null);
 		ControllerAITools.performAsk();
@@ -159,7 +159,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testDescriptionEmptyString() {
+	public void testDescriptionEmptyString() {
 		ViewAITools.combobox_ToolSelect.getSelectionModel().select("Write");
 		ViewAITools.text_Description.setText("");
 		ControllerAITools.performAsk();
@@ -182,7 +182,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateInput() {
+	public void testModelValidateInput() {
 		String category = "Write";
 		String msg = "";
 
@@ -202,7 +202,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateInputNull() {
+	public void testModelValidateInputNull() {
 		String category = null;
 		String msg = "";
 
@@ -222,7 +222,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateInputEmptyString() {
+	public void testModelValidateInputEmptyString() {
 		String category = "";
 		String msg = "";
 
@@ -242,7 +242,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateDescription() {
+	public void testModelValidateDescription() {
 		String category = "Write";
 		String description = "Validating user input description";
 		String msg = "";
@@ -262,7 +262,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateDescription_TooLong() {
+	public void testModelValidateDescription_TooLong() {
 		String category = "Write";
 		String description = "a".repeat(2001);
 		String msg = "";
@@ -282,7 +282,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateDescription_ExactMax() {
+	public void testModelValidateDescription_ExactMax() {
 		String category = "Write";
 		String description = "a".repeat(2000);
 		String msg = "";
@@ -302,7 +302,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateDescription_TooShort() {
+	public void testModelValidateDescription_TooShort() {
 		String category = "Write";
 		String description = "a".repeat(19);
 		String msg = "";
@@ -322,7 +322,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testModelValidateDescription_Exact() {
+	public void testModelValidateDescription_Exact() {
 		String category = "Write";
 		String description = "a".repeat(20);
 		String msg = "";
@@ -343,7 +343,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testAskAIUnsupportedCategory() throws Exception {
+	public void testAskAIUnsupportedCategory() throws Exception {
 		try {
 			ModelAITools.askAI("Brainstorm", "A valid description of a lesson learned");
 			fail("Expected a RuntimeException for an unsupported category");
@@ -363,7 +363,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testAskAINullCategory() throws Exception {
+	public void testAskAINullCategory() throws Exception {
 		try {
 			ModelAITools.askAI(null, "A valid description of a lesson learned");
 			fail("Expected a RuntimeException for a null category");
@@ -384,7 +384,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testBrainstormLessonUnsupportedCategory() throws Exception {
+	public void testBrainstormLessonUnsupportedCategory() throws Exception {
 		try {
 			ModelAITools.brainstormLesson("Write", "A valid description of a lesson learned");
 			fail("Expected a RuntimeException for an unsupported category");
@@ -404,7 +404,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testBrainstormLessonNullCategory() throws Exception {
+	public void testBrainstormLessonNullCategory() throws Exception {
 		try {
 			ModelAITools.brainstormLesson(null, "A valid description of a lesson learned");
 			fail("Expected a RuntimeException for a null category");
@@ -425,7 +425,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testSearchLessonsUnsupportedCategory() throws Exception {
+	public void testSearchLessonsUnsupportedCategory() throws Exception {
 		try {
 			ModelAITools.searchLessons("Write", "database backups");
 			fail("Expected a RuntimeException for an unsupported category");
@@ -445,7 +445,7 @@ class ModelAIToolsTest {
 	 * </p>
 	 */
 	@Test
-	void testSearchLessonsNullCategory() throws Exception {
+	public void testSearchLessonsNullCategory() throws Exception {
 		try {
 			ModelAITools.searchLessons(null, "database backups");
 			fail("Expected a RuntimeException for a null category");
