@@ -5,7 +5,6 @@ import java.sql.SQLException;
 import applicationMain.Logger;
 import entityClasses.LessonRecord;
 import entityClasses.LessonsLearnedList;
-import entityClasses.User.Role;
 import guiUserLogin.ViewUserLogin;
 import guiUserUpdate.ViewUserUpdate;
 import javafx.collections.FXCollections;
