@@ -25,7 +25,7 @@ import lessons.LessonsEvaluator;
  * @author Edis Jakupovic
  *
  */
-class CuratorSearchTermsTest {
+public class CuratorSearchTermsTest {
     private Database db;
 
     /**********
@@ -34,7 +34,7 @@ class CuratorSearchTermsTest {
 	 * when the first statement finishes.
      */
     @BeforeEach
-    void setUp() throws SQLException {
+    public void setUp() throws SQLException {
         db = new Database("jdbc:h2:mem:terms_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1");
         db.connectToDatabase();
         ModelCuratorSearchTerms.setDatabase(db);
@@ -50,7 +50,7 @@ class CuratorSearchTermsTest {
      */
     @Test
     @DisplayName("a reply is cleaned into at most five distinct terms")
-    void replyIsNormalized() {
+    public void replyIsNormalized() {
         assertEquals(
             "t1, t2, t3",
             ModelCuratorSearchTerms.normalizeTerms(" t1 \n t2 ,, T1\nt3 ")
@@ -68,7 +68,7 @@ class CuratorSearchTermsTest {
      */
     @Test
     @DisplayName("search terms outside the limits are refused")
-    void limitsAreEnforced() {
+    public void limitsAreEnforced() {
         assertEquals("", ModelCuratorSearchTerms.validateSearchTerms("t1, t2"));
         assertEquals(LessonsEvaluator.SEARCH_TERMS_EMPTY_ERROR,
             ModelCuratorSearchTerms.validateSearchTerms("   "));
@@ -84,7 +84,7 @@ class CuratorSearchTermsTest {
      */
     @Test
     @DisplayName("accepting search terms stores list and replaces the previous one")
-    void acceptingReplacesTheStoredList() throws SQLException {
+    public void acceptingReplacesTheStoredList() throws SQLException {
         int id = lesson().getId();
         assertEquals("", db.getLessonSearchTerms(id));
 
@@ -101,7 +101,7 @@ class CuratorSearchTermsTest {
      */
     @Test
     @DisplayName("search term finds a lesson")
-    void searchMatchesAnAcceptedTerm() throws SQLException {
+    public void searchMatchesAnAcceptedTerm() throws SQLException {
         int id = lesson().getId();
         assertTrue(db.searchLessons("zz").getLessons().isEmpty());
 
